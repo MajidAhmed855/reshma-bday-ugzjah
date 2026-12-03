@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday!</title>
+<style>
+  :root {
+    --bg1: #1b1038; --bg2: #3a1c71; --bg3: #d76d77; --gold: #ffd36e;
+    --ink: #fff; --card: rgba(255,255,255,.1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: "Segoe UI", "Nirmala UI", system-ui, sans-serif; color: var(--ink);
+    background: radial-gradient(ellipse at 50% 120%, var(--bg3), transparent 60%),
+                linear-gradient(160deg, var(--bg1), var(--bg2));
+    background-attachment: fixed; overflow-x: hidden;
+  }
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+  .stars, .stars::after {
+    content: ""; position: fixed; inset: 0; z-index: 0;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 90px 120px, #fff, transparent),
+      radial-gradient(2px 2px at 160px 60px, #ffe9a8, transparent),
+      radial-gradient(1px 1px at 230px 170px, #fff, transparent);
+    background-size: 260px 200px; animation: twinkle 4s ease-in-out infinite alternate;
+  }
+  .stars::after { background-size: 340px 260px; animation-delay: -2s; opacity: .7; }
+  @keyframes twinkle { from { opacity: .3 } to { opacity: 1 } }
+
+  .balloons { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .balloon {
+    position: absolute; bottom: -140px; width: 56px; height: 70px; border-radius: 50% 50% 48% 48%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.55), transparent 35%), var(--c);
+    animation: rise var(--d) linear infinite; animation-delay: var(--delay); opacity: .85;
+  }
+  .balloon::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 60px; background: rgba(255,255,255,.5); }
+  @keyframes rise {
+    0% { transform: translate(0, 0) rotate(-4deg) }
+    50% { transform: translate(24px, -60vh) rotate(4deg) }
+    100% { transform: translate(-10px, -125vh) rotate(-4deg) }
+  }
+
+  main { position: relative; z-index: 2; max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; text-align: center; }
+  .eyebrow { letter-spacing: .3em; text-transform: uppercase; font-size: .8rem; opacity: .75; }
+  h1 { font-size: clamp(2.2rem, 7vw, 4.2rem); line-height: 1.1; margin: 8px 0 4px; }
+  h1 .who {
+    background: linear-gradient(90deg, var(--gold), #ff8fb1, #8ee0ff, var(--gold));
+    background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shimmer 6s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 300% 0 } }
+
+  .langs { font-size: clamp(1.2rem, 3.5vw, 1.8rem); color: var(--gold); min-height: 1.6em; margin-top: 6px; transition: opacity .5s; }
+  .langs.fade { opacity: 0; }
+
+  /* Cake */
+  .stage { margin: 48px auto 0; display: grid; place-items: center; }
+  .cake { position: relative; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 20px 30px rgba(0,0,0,.4)); }
+  .candles { display: flex; gap: 22px; margin-bottom: -2px; }
+  .candle {
+    position: relative; width: 14px; height: 52px; border-radius: 4px 4px 0 0; cursor: pointer;
+    background: repeating-linear-gradient(135deg, var(--c) 0 8px, #fff 8px 16px);
+  }
+  .candle::before { content: ""; position: absolute; inset: -24px -16px 0; } /* bigger hit area */
+  .flame {
+    position: absolute; left: 50%; bottom: 100%; width: 16px; height: 28px; margin-left: -8px;
+    background: radial-gradient(ellipse at 50% 75%, #fff6b0 0 25%, #ffb830 55%, #ff6a00 100%);
+    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; transform-origin: 50% 100%;
+    animation: flicker .18s ease-in-out infinite alternate; box-shadow: 0 0 24px 8px rgba(255,170,40,.55);
+    transition: opacity .25s, transform .25s;
+  }
+  @keyframes flicker { from { transform: scale(1, 1) rotate(-3deg) } to { transform: scale(.92, 1.08) rotate(3deg) } }
+  .candle.out .flame { opacity: 0; transform: scale(.2); animation: none; }
+  .smoke {
+    position: absolute; left: 50%; bottom: 100%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%;
+    background: rgba(255,255,255,.7); opacity: 0;
+  }
+  .candle.out .smoke { animation: smoke 1.6s ease-out; }
+  @keyframes smoke { 0% { opacity: .8; transform: translateY(0) scale(1) } 100% { opacity: 0; transform: translate(14px, -60px) scale(5) } }
+
+  .tier { position: relative; border-radius: 14px 14px 6px 6px; }
+  .t1 { width: 180px; height: 64px; background: linear-gradient(#ff9ec4, #ff6f9f); }
+  .t2 { width: 270px; height: 84px; background: linear-gradient(#8a5a44, #5e3a29); margin-top: -2px; }
+  .t1::before, .t2::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22px;
+    background: radial-gradient(circle at 12px 0, #fff 13px, transparent 14px) 0 0 / 24px 22px repeat-x;
+    border-radius: inherit;
+  }
+  .t1::after, .t2::after { content: "🍓 🍒 🍓 🍒 🍓"; position: absolute; left: 0; right: 0; bottom: 8px; font-size: 14px; letter-spacing: 6px; }
+  /* Swipe to cut: the slice starts at the x position of the swipe (--sl) and slides forward */
+  .cake.cuttable { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  button, .candle, .wish { -webkit-tap-highlight-color: transparent; }
+  .gap, .slice { position: absolute; top: 0; bottom: 0; left: var(--sl, 200px); width: 70px; border-radius: 0 0 4px 4px; }
+  .gap { z-index: 1; background: linear-gradient(#fff 0 8px, #ecd2a4 8px, #d6a874); }
+  .slice { z-index: 2; background: linear-gradient(#8a5a44, #5e3a29); transition: transform 1s cubic-bezier(.3,1.4,.5,1); }
+  .slice::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22px; border-radius: inherit;
+    background: radial-gradient(circle at 12px 0, #fff 13px, transparent 14px) var(--ph, -8px) 0 / 24px 22px repeat-x;
+  }
+  .slice::after { content: "🍒"; position: absolute; left: 0; right: 0; bottom: 8px; font-size: 14px; text-align: center; }
+  .cake.cut .slice { transform: translate(10px, 20px) rotate(4deg) scale(1.04); }
+  .swipehint { position: absolute; left: 72%; top: 18%; font-size: 2rem; display: none; pointer-events: none; z-index: 4; }
+  .cake.cuttable:not(.cut) .swipehint { display: block; animation: swipe 1.6s ease-in-out infinite; }
+  @keyframes swipe {
+    0% { opacity: 0; transform: translate(-50%, -20px) } 20%, 80% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, 110px) }
+  }
+  .plate { width: 320px; height: 14px; border-radius: 50%; background: linear-gradient(#f4f4f8, #b9b9c9); margin-top: -4px; }
+
+  .hint { margin-top: 26px; min-height: 1.6em; opacity: .9; }
+  .controls { margin-top: 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  button {
+    font: inherit; color: #fff; cursor: pointer; padding: 10px 18px; border-radius: 999px;
+    background: var(--card); border: 1px solid rgba(255,255,255,.3); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: transform .15s, background .15s;
+  }
+  button:hover { transform: translateY(-2px); background: rgba(255,255,255,.2); }
+  button.on { background: #2fbf71; border-color: #2fbf71; }
+
+  /* Reveal */
+  #reveal { margin-top: 56px; }
+  #reveal[hidden] { display: none; }
+  #message { font-size: clamp(1.1rem, 3vw, 1.5rem); line-height: 1.6; min-height: 5em; max-width: 640px; margin: 0 auto 36px; }
+  #message::after { content: "▍"; animation: blink 1s steps(2) infinite; }
+  #message.done::after { content: ""; }
+  @keyframes blink { 50% { opacity: 0 } }
+
+  .wishes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; perspective: 1000px; }
+  .wish { height: 220px; cursor: pointer; position: relative; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+  .wish.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 18px; padding: 18px; display: grid; place-items: center;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden; border: 1px solid rgba(255,255,255,.25); background: var(--card); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .front { font-size: 2.6rem; }
+  .front small { display: block; font-size: .85rem; opacity: .8; margin-top: 6px; }
+  .back { transform: rotateY(180deg); background: linear-gradient(135deg, rgba(255,211,110,.25), rgba(255,143,177,.25)); font-size: 1.05rem; line-height: 1.45; }
+  .face.back { align-content: center; }
+  .wishes.busy .wish { pointer-events: none; }
+  .wishes.busy .wish:not(.flipped) { opacity: .4; filter: grayscale(.6); }
+  .wishes.locked .wish { pointer-events: none; opacity: .4; filter: grayscale(.6); }
+  .wishes.locked .front::after { content: "🔒"; position: absolute; top: 10px; right: 14px; font-size: 1rem; }
+  .sign { margin-top: 40px; font-size: 1.1rem; opacity: .9; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .balloon, .stars, .stars::after, h1 .who, .gift { animation: none; }
+  }
+
+  .gate { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(20,8,45,.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .gate[hidden] { display: none; }
+  .gate button { font-size: 1.3rem; padding: 22px 34px; border-radius: 24px; display: grid; gap: 10px; justify-items: center; }
+  .gift { font-size: 4.5rem; animation: hop 1.2s ease-in-out infinite; }
+  @keyframes hop { 0%, 100% { transform: translateY(0) rotate(-6deg) } 50% { transform: translateY(-14px) rotate(6deg) } }
+
+  .mom {
+    position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 15; width: min(92vw, 520px);
+    padding: 14px 18px; border-radius: 18px; text-align: left; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    animation: ring .5s ease-in-out 3;
+  }
+  .mom[hidden] { display: none; }
+  .mom p { margin-top: 6px; line-height: 1.5; }
+
+  @media (max-width: 480px) {
+    main { padding: 24px 14px 60px; }
+    .stage { margin-top: 36px; }
+    .plate { width: 300px; }
+    .back { font-size: .95rem; }
+    .wish { height: 240px; }
+  }
+  @keyframes ring { 0%, 100% { transform: translateX(-50%) rotate(0) } 25% { transform: translateX(-50%) rotate(-2deg) } 75% { transform: translateX(-50%) rotate(2deg) } }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="balloons" id="balloons"></div>
+<canvas id="fx"></canvas>
+
+<div class="gate" id="gate" hidden>
+  <button id="gateBtn" type="button"><span class="gift">🎁</span>Tap to open your surprise</button>
+</div>
+
+<div class="mom" id="mom" hidden><strong>📞 Amma calling…</strong><p></p></div>
+
+<main>
+  <p class="eyebrow">Today the universe celebrates</p>
+  <h1>Happy Birthday,<br><span class="who" id="who">Reshma</span>!</h1>
+  <p class="langs" id="langs" lang="en">Happy Birthday</p>
+
+  <section class="stage">
+    <div class="cake" aria-label="Birthday cake with candles">
+      <div class="candles" id="candles"></div>
+      <div class="tier t1"></div>
+      <div class="tier t2"><span class="gap"></span><span class="slice"></span></div>
+      <div class="plate"></div>
+      <span class="swipehint" aria-hidden="true">👆</span>
+    </div>
+    <p class="hint" id="hint">Close the laptop, make a wish, then click a candle (or blow into your mic) to put them out.</p>
+    <div class="controls">
+      <button id="micBtn" type="button">🎤 Blow to extinguish</button>
+      <button id="relightBtn" type="button">🔥 Relight</button>
+      <button id="musicBtn" type="button">🔊 Music: on</button>
+      <button id="partyBtn" type="button">🎉 Party!</button>
+    </div>
+  </section>
+
+  <section id="reveal" hidden>
+    <p id="message"></p>
+    <div class="wishes" id="wishes"></div>
+    <p class="sign">With love, and a slice of cake. 🎂</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const palette = ["#ffd36e", "#ff8fb1", "#8ee0ff", "#b79bff", "#7dffb3", "#ff9a5c"];
+
+  /* ---------- Personalisation ---------- */
+  const whoEl = $("who");
+
+  /* ---------- Rotating greetings ---------- */
+  const langsEl = $("langs");
+  const greetings = [
+    { lang: "en", text: "Happy Birthday" },
+    { lang: "ta", text: "பிறந்தநாள் வாழ்த்துக்கள்" },
+    { lang: "ml", text: "പിറന്നാൾ ആശംസകൾ" },
+  ];
+  let gi = 0;
+  setInterval(() => {
+    langsEl.classList.add("fade");
+    setTimeout(() => {
+      gi = (gi + 1) % greetings.length;
+      langsEl.lang = greetings[gi].lang;
+      langsEl.textContent = greetings[gi].text;
+      langsEl.classList.remove("fade");
+    }, 500);
+  }, 2800);
+
+  /* ---------- Balloons ---------- */
+  const balloonLayer = $("balloons");
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement("div");
+    b.className = "balloon";
+    b.style.cssText = `left:${Math.random() * 96}%;--c:${palette[i % palette.length]};--d:${14 + Math.random() * 12}s;--delay:${-Math.random() * 20}s`;
+    balloonLayer.appendChild(b);
+  }
+
+  /* ---------- Confetti / fireworks ---------- */
+  const canvas = $("fx"), ctx = canvas.getContext("2d");
+  let particles = [], W = 0, H = 0, running = false;
+  const resize = () => {
+    const dpr = devicePixelRatio || 1;
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  addEventListener("resize", resize); resize();
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function burst(x, y, n, { speed = 9, gravity = .25, shape = "rect", life = 140 } = {}) {
+    if (reduceMotion) n = Math.ceil(n / 4);
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, Math.PI * 2), s = rand(speed * .3, speed);
+      particles.push({
+        x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - (shape === "rect" ? 4 : 0),
+        g: gravity, size: rand(5, 10), color: palette[(Math.random() * palette.length) | 0],
+        rot: rand(0, 6.28), vr: rand(-.3, .3), life: life + rand(0, 60), age: 0, shape,
+      });
+    }
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    particles = particles.filter((p) => p.age++ < p.life && p.y < H + 40);
+    for (const p of particles) {
+      p.vx *= .99; p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.globalAlpha = Math.max(0, 1 - p.age / p.life);
+      ctx.fillStyle = p.color;
+      if (p.shape === "spark") {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size / 3, 0, 6.28); ctx.fill();
+      } else {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); ctx.restore();
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (particles.length) requestAnimationFrame(tick); else { running = false; ctx.clearRect(0, 0, W, H); }
+  }
+  const fireworks = (count = 6) => {
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => burst(rand(W * .15, W * .85), rand(H * .1, H * .5), 70,
+        { speed: 7, gravity: .08, shape: "spark", life: 70 }), i * 380);
+    }
+  };
+  const party = () => {
+    burst(W * .2, H, 90, { speed: 16 }); burst(W * .8, H, 90, { speed: 16 });
+    burst(W / 2, H * .4, 80, { speed: 11 });
+    fireworks(4);
+  };
+
+  /* ---------- Candles ---------- */
+  const candleWrap = $("candles"), hint = $("hint");
+  const cakeEl = document.querySelector(".cake");
+  const candles = [];
+  for (let i = 0; i < 5; i++) {
+    const c = document.createElement("div");
+    c.className = "candle"; c.style.setProperty("--c", palette[i]);
+    c.setAttribute("role", "button"); c.setAttribute("aria-label", "Blow out candle " + (i + 1));
+    c.innerHTML = '<span class="flame"></span><span class="smoke"></span>';
+    c.addEventListener("click", () => blowOut(c));
+    candleWrap.appendChild(c); candles.push(c);
+  }
+  const lit = () => candles.filter((c) => !c.classList.contains("out"));
+
+  function blowOut(c) {
+    if (c.classList.contains("out")) return;
+    c.classList.add("out");
+    puff();
+    const left = lit().length;
+    hint.textContent = left ? `${left} to go…` : "Wish granted! ✨";
+    if (!left) celebrate();
+  }
+  function relight() {
+    candles.forEach((c) => c.classList.remove("out"));
+    hint.textContent = "Make another wish, you deserve it.";
+    cakeEl.classList.remove("cut", "cuttable");
+    resumeBackground();
+  }
+
+  /* ---------- Reveal ---------- */
+  let revealed = false, typing = 0, revealTimer = 0;
+  const scrollToReveal = () => $("reveal").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  function wishesFor(name) {
+    return [
+      { icon: "🎊", label: "Saturday", text: `A Saturday birthday, ${name}! No meetings, no deadlines. Even the calendar is on your side today, so no checking emails.` },
+      { icon: "😂", label: "Laugh", text: "May you laugh till your stomach hurts, over something that isn't even that funny." },
+      { icon: "🍰", label: "Foodie", text: "May every plate be full, every biryani be perfect, and every Death by Chocolate be bigger than expected." },
+      { icon: "💪", label: "Health", text: "Good health, good sleep, and a heart that stays happy. Those are the real treasures." },
+      { icon: "🌴", label: "தமிழ்", text: "நீ என் தோழியா கிடைச்சது என் அதிர்ஷ்டம். உன் சிரிப்பு எப்பவும் இப்படியே இருக்கட்டும், நீ நினைக்கிற எல்லாமே நடக்கட்டும்!" },
+      { icon: "🥥", label: "മലയാളം", text: "നീ കൂടെയുണ്ടെങ്കിൽ ഏത് ദിവസവും സന്തോഷമാണ്. നിന്റെ മനസ്സ് പോലെ തന്നെ മധുരമുള്ളതാകട്ടെ നിന്റെ ഈ വർഷം!" },
+      { icon: "🏡", label: "Entire Family", text: "And to the entire family: may every celebration find you all together around one table, laughing loudly, with love that grows bigger every year." },
+      { icon: "💛", label: "Friendship", text: "Thank you for being such a good friend. Life is simply better with you in it." },
+    ];
+  }
+  function typeText(el, text) {
+    el.classList.remove("done"); el.textContent = "";
+    const id = ++typing; let i = 0;
+    (function step() {
+      if (id !== typing) return;
+      el.textContent = text.slice(0, ++i);
+      if (i < text.length) setTimeout(step, reduceMotion ? 0 : 28); else el.classList.add("done");
+    })();
+  }
+  function celebrate() {
+    party();
+    cakeEl.classList.remove("cuttable");
+    hint.textContent = "📞 Amma is calling… listen up!";
+    const name = whoEl.textContent;
+    const reveal = $("reveal");
+    reveal.hidden = false;
+    typeText($("message"),
+      `${name}, the one person who answers emails on a holiday. Today the only deadline is cake. Once Amma is done, tap the cards below. Each one holds a wish just for you.`);
+    const grid = $("wishes"); grid.textContent = ""; grid.classList.add("locked");
+    for (const w of wishesFor(name)) {
+      const card = document.createElement("div");
+      card.className = "wish"; card.tabIndex = 0;
+      const front = document.createElement("div"); front.className = "face front";
+      front.append(w.icon); const sm = document.createElement("small"); sm.textContent = w.label; front.appendChild(sm);
+      const back = document.createElement("div"); back.className = "face back";
+      const main = document.createElement("div"); main.textContent = w.text; back.appendChild(main);
+      if (w.label === "தமிழ்") main.lang = "ta"; else if (w.label === "മലയാളം") main.lang = "ml";
+      card.append(front, back);
+      const speakLang = w.label === "தமிழ்" ? "ta-IN" : w.label === "മലയാളം" ? "ml-IN" : "en-IN";
+      const flip = () => {
+        if (grid.classList.contains("locked") || grid.classList.contains("busy")) return;
+        if (card.classList.contains("flipped")) { card.classList.remove("flipped"); return; }
+        grid.querySelectorAll(".wish.flipped").forEach((c) => c.classList.remove("flipped"));
+        card.classList.add("flipped");
+        grid.classList.add("busy");
+        speakWishes([{ lang: speakLang, text: w.text, caption: false }]).then(() => grid.classList.remove("busy"));
+        const r = card.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, 24, { speed: 6, shape: "spark", gravity: .1, life: 50 });
+      };
+      card.addEventListener("click", flip);
+      card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+      grid.appendChild(card);
+    }
+    if (!revealed) { revealed = true; revealTimer = setTimeout(scrollToReveal, 12000); }
+    // Tiles and cake unlock only once Amma has finished speaking.
+    speakWishes(linesFor(true)).then((finished) => {
+      if (!finished) return;
+      hideMom();
+      grid.classList.remove("locked");
+      cakeEl.classList.add("cuttable");
+      hint.textContent = "Amma's done! Swipe down across the cake to cut it 🔪, then tap the cards.";
+    });
+  }
+
+  /* ---------- Swipe to cut the cake ---------- */
+  const t2El = document.querySelector(".t2");
+  let swipe = null;
+  cakeEl.addEventListener("pointerdown", (e) => {
+    if (!cakeEl.classList.contains("cuttable") || cakeEl.classList.contains("cut")) return;
+    swipe = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
+    cakeEl.setPointerCapture(e.pointerId);
+  });
+  cakeEl.addEventListener("pointermove", (e) => {
+    if (!swipe) return;
+    swipe.x = e.clientX; swipe.y = e.clientY;
+    burst(e.clientX, e.clientY, 1, { speed: 1.5, shape: "spark", gravity: 0, life: 25 }); // sparkle trail
+  });
+  cakeEl.addEventListener("pointerup", (e) => {
+    if (!swipe) return;
+    const { x0, y0 } = swipe, x = e.clientX, y = e.clientY; swipe = null;
+    const r = t2El.getBoundingClientRect();
+    const dx = x - x0, dy = y - y0, midX = (x + x0) / 2;
+    const overlap = Math.min(Math.max(y, y0), r.bottom) - Math.max(Math.min(y, y0), r.top);
+    const downish = Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx) * 1.2;
+    if (downish && midX > r.left && midX < r.right && overlap > r.height * .3) cutCake(midX - r.left, r.width);
+  });
+  cakeEl.addEventListener("pointercancel", () => { swipe = null; });
+  function cutCake(x, width) {
+    const sl = Math.max(0, Math.min(x - 35, width - 70)); // centre the 70px slice on the swipe
+    cakeEl.style.setProperty("--sl", sl + "px");
+    cakeEl.style.setProperty("--ph", -(sl % 24) + "px");
+    cakeEl.classList.add("cut");
+    puff();
+    $("wishes").classList.add("busy"); // tiles stay disabled through the clapping and birthday audio
+    const clapMs = clap() * 1000;
+    setTimeout(() => { if (cakeEl.classList.contains("cut")) playCelebrationAudio(); }, clapMs); // birthday audio after the applause
+    setTimeout(() => {
+      const r = t2El.getBoundingClientRect();
+      burst(r.left + sl + 45, r.bottom, 20, { speed: 4, shape: "spark", gravity: .1, life: 40 });
+    }, 500);
+    clearTimeout(revealTimer);
+    setTimeout(scrollToReveal, 1800);
+  }
+
+  /* ---------- Audio ---------- */
+  const musicBtn = $("musicBtn");
+  // Optional song files, played in order after the candles are blown out (synth melody if missing).
+  const SONGS = ["songs/tamil.mp3", "songs/malayalam.mp3"];
+  let songEl = null, songIdx = 0, songFails = 0, ducked = false;
+  let musicCtx = null, musicOn = false, userMuted = false, musicTimer = 0, musicMaster = null;
+  const getCtx = () => (musicCtx ??= new (window.AudioContext || window.webkitAudioContext)());
+  const NOTE = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
+  const TUNE = [
+    ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["C5", 1], ["B4", 2],
+    ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["D5", 1], ["C5", 2],
+    ["G4", .75], ["G4", .25], ["G5", 1], ["E5", 1], ["C5", 1], ["B4", 1], ["A4", 1.5],
+    ["F5", .75], ["F5", .25], ["E5", 1], ["C5", 1], ["D5", 1], ["C5", 2],
+  ];
+  // Bar-by-bar chords (name, beats) under the melody; each is arpeggiated one note per beat.
+  const CHORDS = [["C", 3], ["G", 3], ["G", 3], ["C", 3], ["C", 3], ["F", 3.5], ["F", 3], ["C", 3]];
+  const ARP = { C: [130.81, 196, 329.63], G: [98, 146.83, 246.94], F: [174.61, 261.63, 220] };
+  let reverbBuf = null;
+  function startSynth() {
+    if (musicMaster) return;
+    const ac = getCtx(); ac.resume();
+    musicMaster = ac.createGain(); musicMaster.gain.value = ducked ? .06 : .22; musicMaster.connect(ac.destination);
+    if (!reverbBuf) { // synthetic hall: decaying noise
+      const len = Math.floor(ac.sampleRate * 2.2);
+      reverbBuf = ac.createBuffer(2, len, ac.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const d = reverbBuf.getChannelData(c);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      }
+    }
+    const bus = ac.createGain(), verb = ac.createConvolver(), wet = ac.createGain();
+    verb.buffer = reverbBuf; wet.gain.value = .45;
+    bus.connect(musicMaster); bus.connect(verb); verb.connect(wet); wet.connect(musicMaster);
+
+    // Music-box bell: soft fundamental plus a quickly fading high partial.
+    const bell = (freq, at, dur, vol) => {
+      for (const [mult, v, decay] of [[1, 1, 1.8], [2, .3, 1], [4, .08, .35]]) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.value = freq * mult;
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(vol * v, at + .008);
+        g.gain.exponentialRampToValueAtTime(.0005, at + dur * decay + .25);
+        o.connect(g).connect(bus); o.start(at); o.stop(at + dur * decay + .3);
+      }
+    };
+    const beat = .62, start = ac.currentTime + .05; let t = start;
+    for (const [n, b] of TUNE) { bell(NOTE[n], t, b * beat, .9); t += b * beat; }
+    let ct = start;
+    for (const [name, beats] of CHORDS) {
+      for (let i = 0; i < beats; i++) bell(ARP[name][i % 3], ct + i * beat, beat * 1.6, .35);
+      ct += beats * beat;
+    }
+    t += beat * 3; // quiet rest so the reverb tail fades before the loop restarts
+    musicTimer = setTimeout(() => { musicMaster?.disconnect(); musicMaster = null; if (musicOn) startSynth(); }, (t - ac.currentTime) * 1000);
+  }
+  function playSong() {
+    if (!musicOn) return;
+    const a = songEl = new Audio(SONGS[songIdx % SONGS.length]);
+    a.volume = ducked ? .25 : 1;
+    a.onplaying = () => { songFails = 0; };
+    a.onended = () => { songIdx++; playSong(); };
+    a.onerror = () => {
+      songIdx++;
+      if (++songFails >= SONGS.length) startSynth(); else playSong();
+    };
+    a.play().catch(() => {});
+  }
+  function startMusic() {
+    musicOn = true;
+    musicBtn.classList.add("on"); musicBtn.textContent = "🔊 Music: on";
+    startSynth();
+  }
+  function dropSong() {
+    if (songEl) { songEl.onended = songEl.onerror = null; songEl.pause(); songEl = null; }
+  }
+  function playCelebrationAudio() {
+    speakWishes(linesFor(false)).then(() => $("wishes").classList.remove("busy"));
+    if (userMuted) return;
+    clearTimeout(musicTimer); musicMaster?.disconnect(); musicMaster = null;
+    dropSong();
+    musicOn = true; songIdx = 0; songFails = 0;
+    musicBtn.classList.add("on"); musicBtn.textContent = "🔊 Music: on";
+    playSong();
+  }
+  function resumeBackground() {
+    speakToken++; window.speechSynthesis?.cancel(); duck(false); hideMom();
+    clapGain?.disconnect(); clapGain = null;
+    $("wishes").classList.remove("busy");
+    clearTimeout(musicTimer); musicMaster?.disconnect(); musicMaster = null;
+    dropSong();
+    if (!userMuted) startMusic();
+  }
+  function stopMusic() {
+    clearTimeout(musicTimer);
+    dropSong();
+    musicMaster?.disconnect(); musicMaster = null;
+    musicOn = false;
+    musicBtn.classList.remove("on"); musicBtn.textContent = "🔇 Music: off";
+  }
+  function puff() {
+    const ac = getCtx(); ac.resume();
+    const len = Math.floor(ac.sampleRate * .25), buf = ac.createBuffer(1, len, ac.sampleRate), data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; lp.type = "lowpass"; lp.frequency.value = 1200; g.gain.value = .3;
+    src.connect(lp).connect(g).connect(ac.destination); src.start();
+  }
+  let clapGain = null;
+  function clap(secs = 2.8) { // many short band-passed noise bursts, densest in the middle
+    const ac = getCtx(); ac.resume();
+    clapGain = ac.createGain(); clapGain.gain.value = .9; clapGain.connect(ac.destination);
+    const len = Math.floor(ac.sampleRate * .08), buf = ac.createBuffer(1, len, ac.sampleRate), data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
+    const start = ac.currentTime + .05;
+    for (let i = 0; i < 80; i++) {
+      const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = buf; src.playbackRate.value = .8 + Math.random() * .6;
+      bp.type = "bandpass"; bp.frequency.value = 1200 + Math.random() * 1800; bp.Q.value = .8;
+      g.gain.value = .25 + Math.random() * .5;
+      src.connect(bp).connect(g).connect(clapGain);
+      src.start(start + secs * (Math.random() + Math.random()) / 2);
+    }
+    return secs + .4;
+  }
+
+  /* ---------- Spoken wishes (browser text-to-speech) ---------- */
+  const NAMES = { reshma: { ta: "ரேஷ்மா", ml: "രേഷ്മ", mlv: "രേഷ്മേ" } };
+  function spokenWishes(name) {
+    const n = NAMES[name.trim().toLowerCase()] || { ta: name, ml: name, mlv: name };
+    return [
+      { lang: "ta-IN", text: `${n.ta}, பிறந்தநாள் வாழ்த்துக்கள்! உங்கள் உழைப்புக்கு ஏற்ற வெற்றி கிடைக்கட்டும். இன்றாவது வேலையைக் கொஞ்சம் ஓரமாக வையுங்கள்!` },
+      { lang: "ml-IN", text: `${n.ml}, പിറന്നാൾ ആശംസകൾ! നിന്റെ കഠിനാധ്വാനത്തിന് തക്ക വിജയം ഉണ്ടാകട്ടെ. ഇന്നെങ്കിലും ജോലി ഒന്ന് മാറ്റിവെക്കൂ!` },
+      { lang: "ta-IN", mom: true, text: `${n.ta}! இன்னும் லேப்டாப் முன்னாடிதான் உட்கார்ந்திருக்கியா? போதும் வேலை! போய் சாப்பிடு, கொஞ்சம் தூங்கு!` },
+      { lang: "ml-IN", mom: true, text: `${n.mlv}! ഇപ്പോഴും ലാപ്ടോപ്പിന്റെ മുന്നിൽ തന്നെയാണോ? മതി ജോലി! പോയി ഭക്ഷണം കഴിക്ക്, കുറച്ച് ഉറങ്ങ്!` },
+    ];
+  }
+  function pickVoice(lang) {
+    const l = lang.toLowerCase();
+    const norm = (v) => v.lang.replace("_", "-").toLowerCase();
+    const matches = speechSynthesis.getVoices().filter((v) => norm(v).startsWith(l.slice(0, 2)));
+    const exact = matches.filter((v) => norm(v) === l);
+    const pool = exact.length ? exact : matches;
+    return pool.find((v) => /natural|online/i.test(v.name)) || pool[0];
+  }
+  function duck(on) {
+    ducked = on;
+    if (songEl) songEl.volume = on ? .25 : 1;
+    if (musicMaster) musicMaster.gain.value = on ? .06 : .22;
+  }
+  const momEl = $("mom");
+  let momHide = 0, momTimers = [];
+  function showMom(line) {
+    momEl.firstElementChild.textContent = line.mom ? "📞 Amma calling…" : "🎂 Birthday wish for you";
+    momEl.lastElementChild.textContent = line.text;
+    momEl.lang = line.lang.slice(0, 2); momEl.hidden = false;
+    clearTimeout(momHide); momHide = setTimeout(() => { momEl.hidden = true; }, 16000);
+  }
+  function hideMom() {
+    clearTimeout(momHide); momTimers.forEach(clearTimeout); momTimers = [];
+    momEl.hidden = true;
+  }
+  let speakToken = 0;
+  function voicesReady() {
+    const synth = window.speechSynthesis;
+    if (synth.getVoices().length) return Promise.resolve();
+    return new Promise((resolve) => {
+      synth.addEventListener("voiceschanged", resolve, { once: true });
+      setTimeout(resolve, 2000);
+    });
+  }
+  const linesFor = (mom) => spokenWishes(whoEl.textContent).filter((l) => !!l.mom === mom);
+  // Resolves true when the lines have finished, false if superseded or cancelled.
+  async function speakWishes(lines) {
+    const synth = window.speechSynthesis;
+    if (!synth) { hint.textContent = "This browser can't speak. Try Microsoft Edge."; return true; }
+    const token = ++speakToken;
+    await voicesReady();
+    if (token !== speakToken) return false;
+    synth.cancel();
+    await new Promise((r) => setTimeout(r, 150)); // speak() right after cancel() is often dropped
+    if (token !== speakToken) return false;
+    return new Promise((resolve) => {
+      let pending = 0, captionAt = 800, settled = false, watchdog = 0;
+      const finish = () => {
+        if (settled) return;
+        settled = true; clearTimeout(watchdog);
+        if (token === speakToken) duck(false);
+        resolve(token === speakToken);
+      };
+      const done = () => { if (--pending <= 0) finish(); };
+      watchdog = setTimeout(finish, lines.reduce((n, l) => n + l.text.length, 0) * 130 + 5000);
+      for (const line of lines) {
+        const voice = pickVoice(line.lang);
+        if (!voice) { // no voice installed: show the text as captions instead
+          if (line.caption !== false) { momTimers.push(setTimeout(() => showMom(line), captionAt)); captionAt += 7000; }
+          continue;
+        }
+        const u = new SpeechSynthesisUtterance(line.text);
+        u.voice = voice; u.lang = voice.lang; u.rate = line.mom ? 1.05 : .9; u.pitch = line.mom ? 1.15 : 1;
+        if (line.caption !== false) u.onstart = () => showMom(line);
+        u.onend = u.onerror = done;
+        pending++; synth.speak(u);
+      }
+      if (pending) duck(true);
+      else {
+        hint.textContent = "No Tamil/Malayalam voice in this browser (Microsoft Edge has them, and needs internet).";
+        if (captionAt > 800) setTimeout(finish, captionAt); else finish();
+      }
+    });
+  }
+  window.speechSynthesis?.getVoices(); // prime the voice list
+
+  /* ---------- Blow into the microphone ---------- */
+  const micBtn = $("micBtn");
+  let micStream = null, audioCtx = null, rafId = 0;
+  async function toggleMic() {
+    if (micStream) { stopMic(); return; }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true } });
+    } catch {
+      hint.textContent = "Mic unavailable, just click the candles instead.";
+      return;
+    }
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume();
+    const analyser = audioCtx.createAnalyser(); analyser.fftSize = 512;
+    audioCtx.createMediaStreamSource(micStream).connect(analyser);
+    const buf = new Uint8Array(analyser.fftSize);
+    micBtn.classList.add("on"); micBtn.textContent = "🎤 Listening… blow!";
+    let streak = 0, cooldown = 0;
+    (function listen() {
+      analyser.getByteTimeDomainData(buf);
+      let sum = 0; for (const v of buf) { const d = (v - 128) / 128; sum += d * d; }
+      const rms = Math.sqrt(sum / buf.length);
+      streak = rms > .18 ? streak + 1 : 0; // sustained loud noise ≈ a blow
+      if (cooldown > 0) cooldown--;
+      if (streak > 6 && cooldown === 0) {
+        const targets = lit(); if (targets.length) blowOut(targets[0]);
+        cooldown = 15;
+      }
+      rafId = requestAnimationFrame(listen);
+    })();
+  }
+  function stopMic() {
+    cancelAnimationFrame(rafId);
+    micStream?.getTracks().forEach((t) => t.stop());
+    audioCtx?.close();
+    micStream = audioCtx = null;
+    micBtn.classList.remove("on"); micBtn.textContent = "🎤 Blow to extinguish";
+  }
+
+  micBtn.addEventListener("click", toggleMic);
+  $("relightBtn").addEventListener("click", relight);
+  $("partyBtn").addEventListener("click", party);
+  musicBtn.addEventListener("click", () => {
+    if (musicOn) { userMuted = true; stopMusic(); } else { userMuted = false; startMusic(); }
+  });
+
+  // Autoplay needs a user gesture, so fall back to a one-tap gate that starts the music.
+  const gate = $("gate");
+  gate.addEventListener("click", () => {
+    gate.hidden = true;
+    window.speechSynthesis?.speak(Object.assign(new SpeechSynthesisUtterance(" "), { volume: 0 })); // iOS only allows speech after a spoken-in-tap unlock
+    if (!userMuted && !musicOn) startMusic();
+    burst(W / 2, H / 2, 70, { speed: 12 });
+  });
+  if (getCtx().state === "running") startMusic();
+  else { gate.hidden = false; $("gateBtn").focus(); }
+  addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button, input, .candle, .wish")) return;
+    burst(e.clientX, e.clientY, 18, { speed: 5, shape: "spark", gravity: .1, life: 45 });
+  });
+})();
+</script>
+</body>
+</html>
