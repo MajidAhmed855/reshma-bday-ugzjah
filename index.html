@@ -362,6 +362,7 @@
       { icon: "🏆", label: "Senior Analyst", text: `Congratulations on becoming a Senior Analyst, ${name}! All those late nights and extra effort finally got the recognition they deserve. A new title and a birthday in the same season: well earned!` },
       { icon: "😂", label: "Laugh", text: "May you laugh till your stomach hurts, over something that isn't even that funny." },
       { icon: "🍰", label: "Foodie", text: "May every plate be full, every biryani be perfect, and every Death by Chocolate be bigger than expected." },
+      { icon: "🍛", label: "Pending Treats", lang: "ta-IN", text: "பெண்டிங் ட்ரீட் அலர்ட்! 4 பிரியாணியும் 1 டெத் பை சாக்கலேட்டும் இன்னும் பாக்கி இருக்கு. பெங்களூருக்கு வந்து சீக்கிரமா ட்ரீட் குடு!" },
       { icon: "💪", label: "Health", text: "Good health, good sleep, and a heart that stays happy. Those are the real treasures." },
       { icon: "🌴", label: "தமிழ்", text: "நீ என் தோழியா கிடைச்சது என் அதிர்ஷ்டம். உன் சிரிப்பு எப்பவும் இப்படியே இருக்கட்டும், நீ நினைக்கிற எல்லாமே நடக்கட்டும்!" },
       { icon: "🥥", label: "മലയാളം", text: "നീ കൂടെയുണ്ടെങ്കിൽ ഏത് ദിവസവും സന്തോഷമാണ്. നിന്റെ മനസ്സ് പോലെ തന്നെ മധുരമുള്ളതാകട്ടെ നിന്റെ ഈ വർഷം!" },
@@ -397,9 +398,9 @@
       front.append(w.icon); const sm = document.createElement("small"); sm.textContent = w.label; front.appendChild(sm);
       const back = document.createElement("div"); back.className = "face back";
       const main = document.createElement("div"); main.textContent = w.text; back.appendChild(main);
-      if (w.label === "தமிழ்") main.lang = "ta"; else if (w.label === "മലയാളം") main.lang = "ml";
+      if (w.lang) main.lang = w.lang.slice(0, 2); else if (w.label === "தமிழ்") main.lang = "ta"; else if (w.label === "മലയാളം") main.lang = "ml";
       card.append(front, back);
-      const speakLang = w.label === "தமிழ்" ? "ta-IN" : w.label === "മലയാളം" ? "ml-IN" : "en-IN";
+      const speakLang = w.lang || (w.label === "தமிழ்" ? "ta-IN" : w.label === "മലയാളം" ? "ml-IN" : "en-IN");
       const flip = () => {
         if (grid.classList.contains("locked") || grid.classList.contains("busy")) return;
         if (card.classList.contains("flipped")) { card.classList.remove("flipped"); return; }
