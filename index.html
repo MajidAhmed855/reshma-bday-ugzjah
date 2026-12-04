@@ -128,7 +128,7 @@
     transition: transform .15s, background .15s;
   }
   button:hover { transform: translateY(-2px); background: rgba(255,255,255,.2); }
-  button.on { background: #2fbf71; border-color: #2fbf71; }
+  button.on { background: linear-gradient(90deg, #2fbf71 var(--lvl, 100%), rgba(255,255,255,.12) var(--lvl, 100%)); border-color: #2fbf71; }
 
   /* Reveal */
   #reveal { margin-top: 56px; }
@@ -359,6 +359,7 @@
   function wishesFor(name) {
     return [
       { icon: "🎊", label: "Saturday", text: `A Saturday birthday, ${name}! No meetings, no deadlines. Even the calendar is on your side today, so no checking emails.` },
+      { icon: "🏆", label: "Senior Analyst", text: `Congratulations on becoming a Senior Analyst, ${name}! All those late nights and extra effort finally got the recognition they deserve. A new title and a birthday in the same season: well earned!` },
       { icon: "😂", label: "Laugh", text: "May you laugh till your stomach hurts, over something that isn't even that funny." },
       { icon: "🍰", label: "Foodie", text: "May every plate be full, every biryani be perfect, and every Death by Chocolate be bigger than expected." },
       { icon: "💪", label: "Health", text: "Good health, good sleep, and a heart that stays happy. Those are the real treasures." },
@@ -379,6 +380,7 @@
   }
   function celebrate() {
     party();
+    if (micStream) stopMic(); // also restores phone volume, which drops while the mic is open
     cakeEl.classList.remove("cuttable");
     $("cutnote").hidden = true;
     hint.textContent = "� Amma is calling… listen up!";
@@ -412,7 +414,7 @@
       card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
       grid.appendChild(card);
     }
-    if (!revealed) { revealed = true; revealTimer = setTimeout(scrollToReveal, 12000); }
+    revealed = true;
     // Tiles and cake unlock only once Amma has finished speaking.
     speakWishes(linesFor(true)).then((finished) => {
       if (!finished) return;
@@ -420,6 +422,7 @@
       grid.classList.remove("locked");
       cakeEl.classList.add("cuttable");
       $("cutnote").hidden = false;
+      cakeEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
       hint.textContent = "Amma's done! Swipe down across the cake to cut it 🔪, then tap the cards.";
     });
   }
@@ -615,8 +618,7 @@
     return [
       { lang: "ta-IN", text: `${n.ta}, பிறந்தநாள் வாழ்த்துக்கள்! உங்கள் உழைப்புக்கு ஏற்ற வெற்றி கிடைக்கட்டும். இன்றாவது வேலையைக் கொஞ்சம் ஓரமாக வையுங்கள்!` },
       { lang: "ml-IN", text: `${n.ml}, പിറന്നാൾ ആശംസകൾ! നിന്റെ കഠിനാധ്വാനത്തിന് തക്ക വിജയം ഉണ്ടാകട്ടെ. ഇന്നെങ്കിലും ജോലി ഒന്ന് മാറ്റിവെക്കൂ!` },
-      { lang: "ta-IN", mom: true, text: `${n.ta}! பிறந்தநாளும் அதுவுமா வேலை பாக்குறியா? இன்னும் லேப்டாப் முன்னாடிதான் உட்கார்ந்திருக்கியா? போதும் வேலை! போய் சாப்பிடு, கொஞ்சம் தூங்கு! இப்போ மேல இருக்குற கேக்கை வெட்டு!` },
-      { lang: "ml-IN", mom: true, text: `${n.mlv}! പിറന്നാളായിട്ടും ജോലിയാണോ? ഇപ്പോഴും ലാപ്ടോപ്പിന്റെ മുന്നിൽ തന്നെയാണോ? മതി ജോലി! പോയി ഭക്ഷണം കഴിക്ക്, കുറച്ച് ഉറങ്ങ്! ഇനി മുകളിലുള്ള കേക്ക് മുറിക്ക്!` },
+      { lang: "ml-IN", mom: true, text: `${n.mlv}! പിറന്നാളായിട്ടും ജോലിയാണോ? സീനിയർ അനലിസ്റ്റ് ആയിട്ടും ഇങ്ങനെ പണിയെടുക്കണോ? ഇപ്പോഴും ലാപ്ടോപ്പിന്റെ മുന്നിൽ തന്നെയാണോ? മതി ജോലി! പോയി ഭക്ഷണം കഴിക്ക്, കുറച്ച് ഉറങ്ങ്! ഇനി മുകളിലുള്ള കേക്ക് മുറിക്ക്!` },
     ];
   }
   // Browsers don't expose voice gender, so it is inferred from well-known voice names.
@@ -714,27 +716,34 @@
   async function toggleMic() {
     if (micStream) { stopMic(); return; }
     try {
-      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true } });
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, // phones filter blowing out as wind noise
+      });
     } catch {
       hint.textContent = "Mic unavailable, just click the candles instead.";
       return;
     }
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     audioCtx.resume();
-    const analyser = audioCtx.createAnalyser(); analyser.fftSize = 512;
+    const analyser = audioCtx.createAnalyser(); analyser.fftSize = 1024; analyser.smoothingTimeConstant = 0;
     audioCtx.createMediaStreamSource(micStream).connect(analyser);
     const buf = new Uint8Array(analyser.fftSize);
     micBtn.classList.add("on"); micBtn.textContent = "🎤 Listening… blow!";
-    let streak = 0, cooldown = 0;
+    hint.textContent = "🎤 Stay quiet for a second, then blow hard into the mic.";
+    let streak = 0, cooldown = 0, base = 0, calib = 0;
     (function listen() {
       analyser.getByteTimeDomainData(buf);
       let sum = 0; for (const v of buf) { const d = (v - 128) / 128; sum += d * d; }
       const rms = Math.sqrt(sum / buf.length);
-      streak = rms > .18 ? streak + 1 : 0; // sustained loud noise ≈ a blow
+      if (calib < 40) { base = Math.max(base, rms); calib++; rafId = requestAnimationFrame(listen); return; } // measure room noise first
+      if (calib === 40) { calib++; hint.textContent = "🎤 Ready. Blow hard towards the mic!"; }
+      const thr = Math.max(.1, base * 3);
+      micBtn.style.setProperty("--lvl", Math.min(100, rms / (thr * 1.2) * 100) + "%"); // live level meter
+      streak = rms > thr ? streak + 1 : 0; // sustained loud noise ≈ a blow
       if (cooldown > 0) cooldown--;
-      if (streak > 6 && cooldown === 0) {
+      if (streak > 4 && cooldown === 0) {
         const targets = lit(); if (targets.length) blowOut(targets[0]);
-        cooldown = 15;
+        cooldown = 10;
       }
       rafId = requestAnimationFrame(listen);
     })();
@@ -744,7 +753,7 @@
     micStream?.getTracks().forEach((t) => t.stop());
     audioCtx?.close();
     micStream = audioCtx = null;
-    micBtn.classList.remove("on"); micBtn.textContent = "🎤 Blow to extinguish";
+    micBtn.classList.remove("on"); micBtn.textContent = "🎤 Blow to extinguish"; micBtn.style.removeProperty("--lvl");
   }
 
   micBtn.addEventListener("click", toggleMic);
