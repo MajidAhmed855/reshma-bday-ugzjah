@@ -3,7 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Happy Birthday!</title>
+<title>Happy Birthday, Reshma! 🎂</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A little surprise is waiting for you. Tap to open!">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Happy Birthday, Reshma! 🎂">
+<meta property="og:description" content="A little surprise is waiting for you. Tap to open 🎁">
+<meta property="og:url" content="https://majidahmed855.github.io/reshma-bday-ugzjah/">
+<meta property="og:image" content="https://majidahmed855.github.io/reshma-bday-ugzjah/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E">
 <style>
   :root {
     --bg1: #1b1038; --bg2: #3a1c71; --bg3: #d76d77; --gold: #ffd36e;
@@ -142,6 +153,9 @@
   .wishes.busy .wish:not(.flipped) { opacity: .4; filter: grayscale(.6); }
   .wishes.locked .wish { pointer-events: none; opacity: .4; filter: grayscale(.6); }
   .wishes.locked .front::after { content: "🔒"; position: absolute; top: 10px; right: 14px; font-size: 1rem; }
+  #replayBtn { margin-top: 24px; }
+  .cutnote { margin-bottom: 24px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.05) } }
   .sign { margin-top: 40px; font-size: 1.1rem; opacity: .9; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -162,6 +176,12 @@
   }
   .mom[hidden] { display: none; }
   .mom p { margin-top: 6px; line-height: 1.5; }
+  .mom.angry { background: rgba(200,40,40,.4); border-color: rgba(255,130,130,.8); animation: shake .35s ease-in-out 4; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(-50%) }
+    20% { transform: translateX(calc(-50% - 8px)) rotate(-1deg) } 40% { transform: translateX(calc(-50% + 8px)) rotate(1deg) }
+    60% { transform: translateX(calc(-50% - 6px)) } 80% { transform: translateX(calc(-50% + 6px)) }
+  }
 
   @media (max-width: 480px) {
     main { padding: 24px 14px 60px; }
@@ -207,9 +227,11 @@
   </section>
 
   <section id="reveal" hidden>
+    <button class="cutnote" id="cutnote" type="button" hidden>🎂 Cut the cake above first! Swipe down across it 👆</button>
     <p id="message"></p>
     <div class="wishes" id="wishes"></div>
     <p class="sign">With love, and a slice of cake. 🎂</p>
+    <button id="replayBtn" type="button">🔁 Play again</button>
   </section>
 </main>
 
@@ -358,7 +380,8 @@
   function celebrate() {
     party();
     cakeEl.classList.remove("cuttable");
-    hint.textContent = "📞 Amma is calling… listen up!";
+    $("cutnote").hidden = true;
+    hint.textContent = "� Amma is calling… listen up!";
     const name = whoEl.textContent;
     const reveal = $("reveal");
     reveal.hidden = false;
@@ -396,6 +419,7 @@
       hideMom();
       grid.classList.remove("locked");
       cakeEl.classList.add("cuttable");
+      $("cutnote").hidden = false;
       hint.textContent = "Amma's done! Swipe down across the cake to cut it 🔪, then tap the cards.";
     });
   }
@@ -423,11 +447,13 @@
     if (downish && midX > r.left && midX < r.right && overlap > r.height * .3) cutCake(midX - r.left, r.width);
   });
   cakeEl.addEventListener("pointercancel", () => { swipe = null; });
+  $("cutnote").addEventListener("click", () => cakeEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }));
   function cutCake(x, width) {
     const sl = Math.max(0, Math.min(x - 35, width - 70)); // centre the 70px slice on the swipe
     cakeEl.style.setProperty("--sl", sl + "px");
     cakeEl.style.setProperty("--ph", -(sl % 24) + "px");
     cakeEl.classList.add("cut");
+    $("cutnote").hidden = true;
     puff();
     $("wishes").classList.add("busy"); // tiles stay disabled through the clapping and birthday audio
     const clapMs = clap() * 1000;
@@ -527,6 +553,7 @@
   function resumeBackground() {
     speakToken++; window.speechSynthesis?.cancel(); duck(false); hideMom();
     clapGain?.disconnect(); clapGain = null;
+    $("cutnote").hidden = true;
     $("wishes").classList.remove("busy");
     clearTimeout(musicTimer); musicMaster?.disconnect(); musicMaster = null;
     dropSong();
@@ -548,21 +575,37 @@
     src.connect(lp).connect(g).connect(ac.destination); src.start();
   }
   let clapGain = null;
-  function clap(secs = 2.8) { // many short band-passed noise bursts, densest in the middle
+  function clap(secs = 3.6) { // a crowd of individual clappers, each with their own tempo and position
     const ac = getCtx(); ac.resume();
     clapGain = ac.createGain(); clapGain.gain.value = .9; clapGain.connect(ac.destination);
-    const len = Math.floor(ac.sampleRate * .08), buf = ac.createBuffer(1, len, ac.sampleRate), data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
-    const start = ac.currentTime + .05;
-    for (let i = 0; i < 80; i++) {
-      const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
-      src.buffer = buf; src.playbackRate.value = .8 + Math.random() * .6;
-      bp.type = "bandpass"; bp.frequency.value = 1200 + Math.random() * 1800; bp.Q.value = .8;
-      g.gain.value = .25 + Math.random() * .5;
-      src.connect(bp).connect(g).connect(clapGain);
-      src.start(start + secs * (Math.random() + Math.random()) / 2);
+
+    const rl = Math.floor(ac.sampleRate * 1.2), ir = ac.createBuffer(2, rl, ac.sampleRate); // small-room echo
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c);
+      for (let i = 0; i < rl; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rl, 2.5);
     }
-    return secs + .4;
+    const bus = ac.createGain(), dry = ac.createGain(), verb = ac.createConvolver(), wet = ac.createGain();
+    verb.buffer = ir; wet.gain.value = .5;
+    bus.connect(dry); dry.connect(clapGain); bus.connect(verb); verb.connect(wet); wet.connect(clapGain);
+
+    const len = Math.floor(ac.sampleRate * .06), buf = ac.createBuffer(1, len, ac.sampleRate), data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * .12)); // sharp attack, fast decay
+
+    const start = ac.currentTime + .05;
+    for (let p = 0; p < 22; p++) {
+      const pan = ac.createStereoPanner(); pan.pan.value = Math.random() * 2 - 1; pan.connect(bus);
+      const tone = 900 + Math.random() * 1800, rate = 2.4 + Math.random() * 1.8, vol = .35 + Math.random() * .5;
+      for (let t = Math.random() / rate; t < secs; t += (1 / rate) * (.8 + Math.random() * .4)) {
+        const env = Math.min(1, t / .5) * Math.min(1, (secs - t) / 1); // swell in, then thin out
+        if (Math.random() > env) continue;
+        const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+        src.buffer = buf; src.playbackRate.value = .85 + Math.random() * .4;
+        bp.type = "bandpass"; bp.frequency.value = tone * (.9 + Math.random() * .2); bp.Q.value = .7 + Math.random();
+        g.gain.value = vol * (.6 + Math.random() * .4);
+        src.connect(bp).connect(g).connect(pan); src.start(start + t);
+      }
+    }
+    return secs + .2;
   }
 
   /* ---------- Spoken wishes (browser text-to-speech) ---------- */
@@ -572,17 +615,23 @@
     return [
       { lang: "ta-IN", text: `${n.ta}, பிறந்தநாள் வாழ்த்துக்கள்! உங்கள் உழைப்புக்கு ஏற்ற வெற்றி கிடைக்கட்டும். இன்றாவது வேலையைக் கொஞ்சம் ஓரமாக வையுங்கள்!` },
       { lang: "ml-IN", text: `${n.ml}, പിറന്നാൾ ആശംസകൾ! നിന്റെ കഠിനാധ്വാനത്തിന് തക്ക വിജയം ഉണ്ടാകട്ടെ. ഇന്നെങ്കിലും ജോലി ഒന്ന് മാറ്റിവെക്കൂ!` },
-      { lang: "ta-IN", mom: true, text: `${n.ta}! இன்னும் லேப்டாப் முன்னாடிதான் உட்கார்ந்திருக்கியா? போதும் வேலை! போய் சாப்பிடு, கொஞ்சம் தூங்கு!` },
-      { lang: "ml-IN", mom: true, text: `${n.mlv}! ഇപ്പോഴും ലാപ്ടോപ്പിന്റെ മുന്നിൽ തന്നെയാണോ? മതി ജോലി! പോയി ഭക്ഷണം കഴിക്ക്, കുറച്ച് ഉറങ്ങ്!` },
+      { lang: "ta-IN", mom: true, text: `${n.ta}! பிறந்தநாளும் அதுவுமா வேலை பாக்குறியா? இன்னும் லேப்டாப் முன்னாடிதான் உட்கார்ந்திருக்கியா? போதும் வேலை! போய் சாப்பிடு, கொஞ்சம் தூங்கு! இப்போ மேல இருக்குற கேக்கை வெட்டு!` },
+      { lang: "ml-IN", mom: true, text: `${n.mlv}! പിറന്നാളായിട്ടും ജോലിയാണോ? ഇപ്പോഴും ലാപ്ടോപ്പിന്റെ മുന്നിൽ തന്നെയാണോ? മതി ജോലി! പോയി ഭക്ഷണം കഴിക്ക്, കുറച്ച് ഉറങ്ങ്! ഇനി മുകളിലുള്ള കേക്ക് മുറിക്ക്!` },
     ];
   }
-  function pickVoice(lang) {
+  // Browsers don't expose voice gender, so it is inferred from well-known voice names.
+  const FEMALE_RE = /pallavi|sobhana|neerja|heera|zira|hazel|susan|swara|kalpana|veena|female|woman/i;
+  const MALE_RE = /valluvar|midhun|prabhat|ravi|hemant|madhur|rishi|david|mark|james|george|guy|\bmale\b/i;
+  function pickVoice(lang, gender = "female") {
     const l = lang.toLowerCase();
     const norm = (v) => v.lang.replace("_", "-").toLowerCase();
     const matches = speechSynthesis.getVoices().filter((v) => norm(v).startsWith(l.slice(0, 2)));
     const exact = matches.filter((v) => norm(v) === l);
     const pool = exact.length ? exact : matches;
-    return pool.find((v) => /natural|online/i.test(v.name)) || pool[0];
+    const want = gender === "male" ? MALE_RE : FEMALE_RE, avoid = gender === "male" ? FEMALE_RE : MALE_RE;
+    const rich = (v) => /natural|online/i.test(v.name);
+    return pool.find((v) => want.test(v.name) && rich(v)) || pool.find((v) => want.test(v.name)) ||
+           pool.find((v) => !avoid.test(v.name) && rich(v)) || pool.find((v) => !avoid.test(v.name)) || pool[0];
   }
   function duck(on) {
     ducked = on;
@@ -592,7 +641,8 @@
   const momEl = $("mom");
   let momHide = 0, momTimers = [];
   function showMom(line) {
-    momEl.firstElementChild.textContent = line.mom ? "📞 Amma calling…" : "🎂 Birthday wish for you";
+    momEl.firstElementChild.textContent = line.mom ? "� Amma calling…" : "🎂 Birthday wish for you";
+    momEl.classList.toggle("angry", !!line.mom);
     momEl.lastElementChild.textContent = line.text;
     momEl.lang = line.lang.slice(0, 2); momEl.hidden = false;
     clearTimeout(momHide); momHide = setTimeout(() => { momEl.hidden = true; }, 16000);
@@ -632,16 +682,22 @@
       const done = () => { if (--pending <= 0) finish(); };
       watchdog = setTimeout(finish, lines.reduce((n, l) => n + l.text.length, 0) * 130 + 5000);
       for (const line of lines) {
-        const voice = pickVoice(line.lang);
+        const voice = pickVoice(line.lang, "female");
         if (!voice) { // no voice installed: show the text as captions instead
           if (line.caption !== false) { momTimers.push(setTimeout(() => showMom(line), captionAt)); captionAt += 7000; }
           continue;
         }
-        const u = new SpeechSynthesisUtterance(line.text);
-        u.voice = voice; u.lang = voice.lang; u.rate = line.mom ? 1.05 : .9; u.pitch = line.mom ? 1.15 : 1;
-        if (line.caption !== false) u.onstart = () => showMom(line);
-        u.onend = u.onerror = done;
-        pending++; synth.speak(u);
+        // Amma scolds sentence by sentence: faster, deeper and punchier.
+        const parts = line.mom ? (line.text.match(/[^!?.]+[!?.]*/g) || [line.text]) : [line.text];
+        parts.forEach((part, i) => {
+          const u = new SpeechSynthesisUtterance(part.trim());
+          u.voice = voice; u.lang = voice.lang; u.volume = 1;
+          u.rate = line.mom ? 1.2 : .9;
+          u.pitch = line.mom ? .85 : 1;
+          if (line.caption !== false && i === 0) u.onstart = () => showMom(line);
+          u.onend = u.onerror = done;
+          pending++; synth.speak(u);
+        });
       }
       if (pending) duck(true);
       else {
@@ -693,6 +749,11 @@
 
   micBtn.addEventListener("click", toggleMic);
   $("relightBtn").addEventListener("click", relight);
+  $("replayBtn").addEventListener("click", () => {
+    relight(); clearTimeout(revealTimer); revealed = false;
+    $("reveal").hidden = true;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  });
   $("partyBtn").addEventListener("click", party);
   musicBtn.addEventListener("click", () => {
     if (musicOn) { userMuted = true; stopMusic(); } else { userMuted = false; startMusic(); }
