@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rewind: A Birthday</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { --amber: #ffb454; --cream: #f6efe0; --ink: #1b1511; --glow: #ffd9a0; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: Georgia, "Times New Roman", serif; color: var(--cream);
+    background: radial-gradient(ellipse at 50% 0%, #3b2a1d, #17110d 70%);
+    background-attachment: fixed; overflow-x: hidden;
+  }
+  .grain, .vignette, .scan { position: fixed; inset: 0; pointer-events: none; }
+  .grain {
+    z-index: 40; opacity: .14; animation: grain .6s steps(4) infinite;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  @keyframes grain { 0% { transform: translate(0,0) } 25% { transform: translate(-6px,4px) } 50% { transform: translate(5px,-5px) } 75% { transform: translate(-4px,-3px) } }
+  .vignette { z-index: 39; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65)); }
+  .scan { z-index: 38; opacity: .18; background: repeating-linear-gradient(0deg, rgba(0,0,0,.5) 0 1px, transparent 1px 3px); }
+
+  .mono { font-family: Consolas, "Courier New", monospace; }
+  button {
+    font: inherit; color: var(--ink); cursor: pointer; padding: 12px 22px; border: 0; border-radius: 4px;
+    background: var(--amber); letter-spacing: .08em; text-transform: uppercase; font-weight: 700;
+    box-shadow: 0 4px 0 #a86a1f; transition: transform .1s, box-shadow .1s; -webkit-tap-highlight-color: transparent;
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #a86a1f; }
+
+  .gate, #rewind { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; text-align: center; padding: 20px; }
+  .gate { background: #120d0a; }
+  .gate p { margin-bottom: 22px; font-size: 1.15rem; opacity: .85; max-width: 22em; line-height: 1.5; }
+  #rewind { background: rgba(14,10,7,.96); }
+  #rewind[hidden], .gate[hidden], [hidden] { display: none !important; }
+  .mode { font-size: 1.4rem; letter-spacing: .3em; color: var(--amber); animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .2 } }
+  #date { font-size: clamp(2.4rem, 11vw, 5.5rem); color: var(--glow); text-shadow: 0 0 18px rgba(255,180,84,.55); margin: 18px 0 10px; }
+  #rewind .sub { opacity: .7; letter-spacing: .12em; }
+  #rewind.glitch #date { transform: translateX(var(--gx, 4px)); text-shadow: -3px 0 rgba(255,60,60,.7), 3px 0 rgba(60,200,255,.7); }
+  .tracking { position: absolute; left: 0; right: 0; height: 14px; background: rgba(255,255,255,.08); top: 0; animation: track 1.3s linear infinite; }
+  @keyframes track { to { top: 100%; } }
+
+  .flash { position: fixed; inset: 0; z-index: 35; background: #fff; opacity: 0; pointer-events: none; }
+  .flash.go { animation: flash 1s ease-out; }
+  @keyframes flash { 0% { opacity: .95 } 100% { opacity: 0 } }
+
+  .clock {
+    position: fixed; top: max(12px, env(safe-area-inset-top)); right: 14px; z-index: 36;
+    padding: 6px 12px; border: 1px solid rgba(255,180,84,.5); border-radius: 3px; font-size: .85rem; color: var(--amber); background: rgba(0,0,0,.4);
+  }
+
+  main { position: relative; z-index: 2; max-width: 980px; margin: 0 auto; padding: 70px 18px 90px; text-align: center; }
+  .eyebrow { letter-spacing: .3em; color: var(--amber); font-size: .9rem; }
+  .ml { font-family: "Nirmala UI", "Noto Sans Malayalam", "Kartika", Georgia, serif; font-size: clamp(1.2rem, 4vw, 1.7rem); color: var(--amber); margin: -6px 0 22px; text-shadow: 0 0 14px rgba(255,180,84,.4); }
+  h1 { font-size: clamp(2rem, 7vw, 3.8rem); font-weight: 400; margin: 12px 0 18px; line-height: 1.15; }
+  h1 em { color: var(--glow); font-style: italic; }
+  #note { max-width: 36em; margin: 0 auto; font-size: clamp(1.05rem, 2.6vw, 1.3rem); line-height: 1.7; min-height: 4.5em; opacity: .92; }
+  #note::after { content: "\2589"; animation: blink 1s steps(2) infinite; margin-left: 2px; }
+  #note.done::after { content: ""; }
+  #note mark {
+    color: var(--ink); background: var(--amber); padding: 0 .3em; border-radius: 3px; font-weight: 700;
+    box-shadow: 0 0 16px rgba(255,180,84,.6);
+  }
+
+  .apology {
+    max-width: 34em; margin: 34px auto 0; padding: 20px 24px; text-align: left; background: #f8f4ea; color: #2a2118; border-radius: 2px;
+    box-shadow: 0 14px 28px rgba(0,0,0,.5); transform: rotate(-1deg) translateY(24px); opacity: 0; transition: opacity 1s, transform 1s;
+  }
+  .apology.show { opacity: 1; transform: rotate(-1deg); }
+  .apology .label { font-size: .78rem; letter-spacing: .2em; color: #a0651c; margin-bottom: 8px; }
+  .apology p { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; line-height: 1.6; font-size: 1.02rem; }
+  .apology.thanks { margin: 8px auto 36px; transform: rotate(1deg); white-space: pre-line; }
+  .apology.selfie { margin: 0 auto 36px; transform: rotate(-1deg); text-align: center; }
+  #signoff { font-size: 1.5rem; margin: 8px auto 26px; color: var(--amber); }
+  .cake { margin-top: 56px; }
+  .cake p { letter-spacing: .2em; color: var(--amber); margin: 10px 0 18px; font-size: .9rem; }
+  .candles { font-size: 4.5rem; filter: drop-shadow(0 0 22px rgba(255,180,84,.8)); animation: flicker 1.4s ease-in-out infinite; transition: filter 1s, opacity 1s; }
+  .candles.out { animation: none; filter: none; opacity: .5; }
+  .cake .hint { color: var(--cream); opacity: .8; letter-spacing: .06em; margin: 0 0 16px; white-space: pre-line; line-height: 1.7; font-size: .85rem; }
+  .cake .wrong { min-height: 1.4em; color: #ff8a6b; letter-spacing: .08em; margin: 14px 0 0; }
+  #secret { font-size: 1.1rem; padding: 11px 14px; margin-right: 8px; width: 15em; max-width: 70vw; color: var(--cream); background: rgba(0,0,0,.45); border: 1px solid rgba(255,180,84,.6); border-radius: 4px; text-align: center; }
+  #secret:focus { outline: 2px solid var(--amber); }
+  .cake.shake, .polaroid.shake { animation: shake .4s; }
+  .modal { position: fixed; inset: 0; z-index: 37; display: grid; place-items: center; padding: 20px; background: rgba(10,7,5,.88); }
+  .modal .cake { margin: 0; padding: 26px 22px; max-width: 30em; width: 100%; border: 1px solid rgba(255,180,84,.4); border-radius: 6px; background: #1d1510; text-align: center; }
+  button.ghost { background: transparent; color: var(--cream); box-shadow: none; border: 1px solid rgba(246,239,224,.4); margin-top: 12px; font-weight: 400; }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px) } 40%, 80% { transform: translateX(8px) } }
+  @keyframes flicker { 50% { transform: scale(1.06) rotate(1.5deg); } }
+  h2 { font-weight: 400; font-style: italic; font-size: 1.8rem; margin: 70px 0 6px; color: var(--glow); }
+  .cakeCut { margin: 40px auto 0; max-width: 340px; }
+  .cakeCut p { letter-spacing: .2em; color: var(--amber); font-size: .85rem; margin: 6px 0 16px; }
+  .cakeSvg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 12px 18px rgba(0,0,0,.5)); }
+  .cakeSvg { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: 6px; }
+  .cakeSvg:active { cursor: grabbing; }
+  .swipeArrow { font-size: 2rem; color: var(--amber); animation: nudge 1.2s ease-in-out infinite; }
+  .cut + .swipeArrow, .cut ~ .swipeArrow { display: none; }
+  @keyframes nudge { 50% { transform: translateY(8px); opacity: .5; } }
+  .half { transition: transform 1.1s cubic-bezier(.3,.1,.2,1); }
+  .cut #halfL { transform: translateX(-16px) rotate(-3deg); transform-origin: 70px 162px; }
+  .cut #halfR { transform: translateX(16px) rotate(3deg); transform-origin: 170px 162px; }
+  #knife { transform: translateY(-150px); opacity: 0; transition: transform .9s ease-in, opacity .2s; }
+  .cutting #knife { transform: translateY(62px); opacity: 1; }
+  .cut #knife { transform: translateY(-150px); opacity: 0; transition: transform .6s ease-out .1s, opacity .5s .1s; }
+  .flame { transform-box: fill-box; transform-origin: center bottom; animation: flame .5s ease-in-out infinite alternate; }
+  @keyframes flame { to { transform: scale(.85, 1.12); } }
+  .confetti { position: fixed; top: -14px; width: 8px; height: 13px; z-index: 41; pointer-events: none; animation: fall var(--d, 3s) linear var(--dl, 0s) forwards; }
+  @keyframes fall { to { transform: translate(var(--dx, 0), 110vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .flame { animation: none; } .confetti { display: none; } }
+  #trophy { max-width: 30em; margin: 56px auto 0; font-size: 1.5rem; font-style: italic; line-height: 1.5; color: var(--glow); }
+  #trophy mark { color: var(--ink); background: var(--amber); padding: 0 .3em; border-radius: 3px; font-style: normal; font-weight: 700; box-shadow: 0 0 16px rgba(255,180,84,.6); }
+  .hintline { opacity: .6; font-size: .9rem; letter-spacing: .1em; margin-bottom: 36px; }
+  .polaroids { display: flex; flex-wrap: wrap; gap: 34px 28px; justify-content: center; }
+  .polaroid {
+    width: 240px; color: #2a2118; text-align: left; perspective: 900px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transform: rotate(var(--r, 0deg)) translateY(40px); opacity: 0; transition: opacity .8s, transform .8s;
+  }
+  .flipper { display: grid; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.4,.2,.2,1); }
+  .polaroid.flipped .flipper { transform: rotateY(180deg); }
+  .face { grid-area: 1 / 1; padding: 12px 12px 14px; background: #f8f4ea; box-shadow: 0 14px 28px rgba(0,0,0,.55); border-radius: 2px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face.wish { transform: rotateY(180deg); }
+  .cover {
+    display: grid; place-content: center; text-align: center; gap: 10px; color: #7a4a1c;
+    background:
+      repeating-linear-gradient(90deg, #8a6a1f 0 4px, #e3c46d 4px 8px) top / 100% 16px no-repeat,
+      repeating-linear-gradient(90deg, #8a6a1f 0 4px, #e3c46d 4px 8px) bottom / 100% 16px no-repeat,
+      #f8f4ea;
+  }
+  .cover .gift { font-size: 3.6rem; }
+  .cover .tap { font-size: .8rem; letter-spacing: .2em; color: #a0651c; }
+  /* Onam kasavu: off-white with gold zari lines */
+  .face.wish, .face.cover { box-shadow: 0 14px 28px rgba(0,0,0,.55), inset 0 0 0 3px #f8f4ea, inset 0 0 0 5px #c9a24b, inset 0 0 0 7px #f8f4ea, inset 0 0 0 8px #e3c46d; }
+  .audioBtn { margin-top: 10px; padding: 7px 14px; font-size: .72rem; letter-spacing: .1em; box-shadow: 0 3px 0 #a86a1f; }
+  .polaroid:focus-visible { outline: 2px solid var(--amber); outline-offset: 6px; }
+  .polaroid.in { opacity: 1; transform: rotate(var(--r, 0deg)); }
+  .polaroid:hover { transform: rotate(0deg) scale(1.04); }
+  .pic { width: 216px; height: 216px; display: grid; place-items: center; font-size: 4rem; overflow: hidden; filter: sepia(.35) contrast(1.05); }
+  .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .pic { position: relative; }
+  .pic.has-note { align-content: center; gap: 14px; padding: 14px 16px; }
+  .wish-note { font-size: .82rem; line-height: 1.5; letter-spacing: .04em; text-align: center; color: #2a2118; background: rgba(248,244,234,.88); padding: 10px 12px; border: 1px dashed rgba(160,101,28,.7); border-radius: 3px; }
+  .stamp { margin-top: 10px; font-size: .78rem; letter-spacing: .15em; color: #a0651c; }
+  .cap { margin-top: 4px; font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; font-size: .98rem; line-height: 1.35; min-height: 2.8em; }
+
+  #closing { max-width: 34em; margin: 64px auto 28px; font-size: 1.25rem; line-height: 1.7; }
+  @media (prefers-reduced-motion: reduce) { .grain, .mode, .tracking { animation: none; } .polaroid { transition: none; } }
+
+  /* ---- Phones and touch screens ---- */
+  .polaroid { width: min(240px, 100%); }
+  .pic { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+  .modal { overflow-y: auto; align-items: start; padding-top: max(20px, 8vh); }
+  .modal .cake { margin: 0 auto; }
+  #cutBtn { margin-top: 6px; }
+  @media (hover: none) { .polaroid:hover { transform: rotate(var(--r, 0deg)); } .polaroid.in:hover { transform: rotate(var(--r, 0deg)); } body { background-attachment: scroll; } }
+  @media (max-width: 600px) {
+    main { padding: 64px 14px 70px; }
+    .grain { animation: none; opacity: .08; }      /* the moving full-screen noise is heavy on phones */
+    .cakeCut { max-width: 250px; }                /* leaves room either side to scroll past the cake */
+    h2 { margin-top: 48px; }
+    #closing { font-size: 1.1rem; margin-top: 44px; }
+    #trophy { font-size: 1.25rem; }
+    #signoff { font-size: 1.25rem; }
+    .apology { margin-left: 4px; margin-right: 4px; padding: 18px 18px; }
+    #secret { width: 100%; max-width: 100%; margin: 0 0 10px; }
+    .modal button { min-height: 46px; }
+    button { min-height: 44px; }
+    .clock { font-size: .72rem; right: 8px; padding: 4px 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div><div class="scan"></div><div class="vignette"></div>
+<div class="flash" id="flash"></div>
+<div class="clock mono" id="clock" hidden></div>
+
+<div class="gate" id="gate">
+  <div>
+    <p id="gateText"></p>
+    <button id="gateBtn" type="button">&#9194; Rewind time</button>
+  </div>
+</div>
+
+<div id="rewind" hidden>
+  <div class="tracking"></div>
+  <div class="mono">
+    <div class="mode" id="mode">&#9664;&#9664; REW</div>
+    <div id="date">--</div>
+    <div class="sub" id="sub">TRAVELLING BACK IN TIME</div>
+  </div>
+</div>
+
+<main id="main" hidden>
+  <p class="eyebrow mono" id="eyebrow"></p>
+  <h1>Happy Birthday,<br><em id="who"></em></h1>
+  <p class="ml" lang="ml">പിറന്നാൾ ആശംസകൾ, മോളേ!</p>
+  <p id="note"></p>
+  <div class="apology" id="apology"><div class="label mono">A SMALL APOLOGY</div><p id="apologyText"></p></div>
+
+  <form class="modal" id="ask" hidden autocomplete="off">
+    <div class="cake" id="askBox">
+      <div class="candles" aria-hidden="true">&#128274;</div>
+      <p class="mono">THIS WISH IS LOCKED. GUESS THE SECRET WORD</p>
+      <p class="mono hint" id="hint"></p>
+      <input id="secret" type="text" class="mono" aria-label="Secret word" autocapitalize="off" spellcheck="false" placeholder="type it here">
+      <button id="unlockBtn" type="submit">Unlock</button>
+      <button id="cancelBtn" type="button" class="ghost">Not now</button>
+      <p class="mono wrong" id="wrong" aria-live="polite"></p>
+    </div>
+  </form>
+
+  <div id="wishes" hidden>
+    <h2>My wishes for you</h2>
+    <p class="hintline mono">OPEN THEM IN ORDER. SOME NEED A SECRET WORD</p>
+    <div class="polaroids" id="polaroids"></div>
+
+    <div id="finale" hidden>
+      <p id="trophy"></p>
+      <div class="cakeCut" id="cakeCut">
+        <svg class="cakeSvg" id="cakeSvg" viewBox="0 0 240 190" role="button" tabindex="0" aria-label="Birthday cake. Swipe down through it, or press Enter, to cut it">
+          <ellipse cx="120" cy="165" rx="112" ry="14" fill="#e9dfc8"/>
+          <g class="half" id="halfL">
+            <rect x="20" y="100" width="100" height="62" fill="#8a5a2b"/>
+            <rect x="20" y="120" width="100" height="8" fill="#f6efe0"/>
+            <rect x="20" y="84" width="100" height="20" fill="#f3a6b8"/>
+            <rect x="66" y="58" width="8" height="28" fill="#ffd9a0"/>
+            <ellipse class="flame" cx="70" cy="50" rx="5" ry="9" fill="#ffb454"/>
+          </g>
+          <g class="half" id="halfR">
+            <rect x="120" y="100" width="100" height="62" fill="#8a5a2b"/>
+            <rect x="120" y="120" width="100" height="8" fill="#f6efe0"/>
+            <rect x="120" y="84" width="100" height="20" fill="#f3a6b8"/>
+            <rect x="166" y="58" width="8" height="28" fill="#ffd9a0"/>
+            <ellipse class="flame" cx="170" cy="50" rx="5" ry="9" fill="#ffb454"/>
+          </g>
+          <g id="knife">
+            <rect x="117" y="0" width="6" height="100" fill="#d8dde2"/>
+            <rect x="113" y="-34" width="14" height="34" rx="3" fill="#5a3a1a"/>
+          </g>
+        </svg>
+        <p class="mono" id="cutHint">NOW FOR THE IMPORTANT PART<br>SWIPE DOWN THROUGH THE CAKE TO CUT IT</p>
+        <div class="swipeArrow" id="swipeArrow" aria-hidden="true">&#8595;</div>
+        <button class="ghost" id="cutBtn" type="button">Or tap to cut the cake</button>
+      </div>
+      <div id="afterCut" hidden>
+        <div id="finaleVoice"></div>
+        <p id="closing"></p>
+        <div class="apology thanks show" id="thanks"><div class="label mono">A SMALL THANK YOU</div><p id="thanksText"></p></div>
+        <div class="apology thanks selfie show" id="selfie"><div class="label mono">SEE YOU SOON</div><p id="selfieText"></p></div>
+        <p id="signoff"></p>
+        <button id="ffBtn" type="button">&#9193; Back to today</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  // ====== EDIT THIS SECTION ======
+  const CONFIG = {
+    name: "Swetha",
+    highlight: "Novaturient", // word in the note to highlight
+    // Optional Malayalam voice clips: put the files in an "Audio" folder (mp3 or m4a works best), then add
+    // audio: "Audio/wish1.mp3" to a wish (it plays when the tile opens), or set finaleAudio below (shown after the cake).
+    finaleAudio: "",
+    // Spoken in Malayalam (browser voice) the moment the cake is cut, just before the birthday tune.
+    cakeSpeech: "പിറന്നാൾ ആശംസകൾ, മോളേ! ഒരുപാട് സ്നേഹത്തോടെ.",
+    trophy: "You know me too well, Novaturient.",
+    // A wish with an "ask" is locked until she types one of its answers (case, spaces and punctuation are ignored).
+    birthday: { month: 9, day: 4 }, // month 1-12
+    note: "This one is for a very good friend, an amazing mum, and the one and only Novaturient.",
+    apology: "I did wish you on the day, but I didn't put in the effort you deserve. You're such a good friend, and you deserved more than a quick message: a proper call, a plan and a cake. No excuses. You matter more than my schedule, and I promise to make it up to you.",
+    // Edit this letter: add the specific things she did for you. "\n\n" starts a new paragraph.
+    thanks: "Thank you for always helping this inverter, and for every time you showed up when I needed you.\n\nI remember each and every thing you've done for me, and I'm grateful for all of it. Your prayers for my promotion, and the way you care for me, even more than I deserve, mean more than I can say.\n\nMy wish for you, Anna, Aydubee and your whole family: only happiness, always, and all the love you give everyone else coming right back to you.\n\nYour Thambi",
+    selfie: "Next meet: January.\nSelfie loading... 🤳",
+    signoff: "Happy birthday, Mole ❤️",
+    closing: "Happy birthday! Thank you for being such a good friend, and for being the kind of mum Aydubee is lucky to have. Here's to many more trips and memories we haven't made yet.",
+    // photo: path to an image next to this file (e.g. "photos/1.jpg"), or leave "" to show the emoji.
+    wishes: [
+      { date: "WISH 01", caption: "Mole, may this year take you to every place on your travel list.", photo: "Photos/swetha.jpeg", pos: "50% 30%", emoji: "\u2708\uFE0F",
+        ask: { hint: "Malayalam for \"dear\". What I call you when I'm being nice.", answers: ["Mole", "Molay", "Moley"] } },
+      { date: "WISH 02", caption: "May the Whitewalkers never ruin your plans, and may you, Anna, Aydubee and your whole family have endless laughs and cuddles.", photo: "Photos/family.jpeg", pos: "50% 58%", emoji: "\u2744\uFE0F",
+        ask: { hint: "Tamil for \"Whitewalkers\". Winter is coming, and so is your guess.", answers: ["Vellainadathunaar", "Vellainadathunar", "Vellai nadathunaar", "Vellai nadathunar"] } },
+      { date: "WISH 03", caption: "May you always have time for the things that make you happy, starting with a tandoori zinger burger.", photo: "Photos/burger.jpg", pos: "50% 50%", emoji: "\uD83C\uDF54",
+        ask: { hint: "The treat I somehow always end up buying you.", answers: ["Burger", "Tandoori zinger burger", "Tandoori zinger"] } },
+      { date: "WISH 04", caption: "May you be as loved as you make everyone feel, and may Copilot finally do your Excel work for you.", photo: "Photos/copilot-excel.svg", pos: "50% 50%", emoji: "\uD83E\uDD16",
+        ask: { hint: "What I've told you many, many times to use in Excel, so you can stop doing everything by hand.", answers: ["Copilot", "Microsoft Copilot", "M365 Copilot", "Excel Copilot"] } },
+      { date: "WISH 05", caption: "May our friendship keep getting stronger, one selfie at a time.", photo: "", emoji: "\uD83D\uDCF8", note: "Photos together: 0. Fixing this in January 🤳",
+        ask: { hint: "How many photos we have together so far. Be honest.", answers: ["Zero", "0", "None", "Nil", "No photos", "Nothing"] } },
+      { date: "WISH 06", caption: "May every day feel like your birthday. Thank you for always helping this inverter.", photo: "Photos/laugh.jpeg", pos: "75% 35%", emoji: "\uD83D\uDD0B",
+        ask: { hint: "The word you always use instead of \"introvert\". Every. Single. Time.", answers: ["Inverter", "Invertor"] } },
+      { date: "WISH 07", caption: "Strict reminder: when you're sick, TAKE THE LEAVE. Your health comes first, and your leaves aren't only for Aydubee. Stay healthy, Mole.", photo: "Photos/mum-ayden.jpeg", pos: "50% 45%", emoji: "💚",
+        ask: { hint: "Who you save every single leave for, even when you're sick.", answers: ["Ayden", "Aydubee", "Aydu"] } },
+    ],
+  };
+  // ================================
+
+  const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const now = new Date();
+  let target = new Date(now.getFullYear(), CONFIG.birthday.month - 1, CONFIG.birthday.day);
+  if (target > now) target = new Date(now.getFullYear() - 1, CONFIG.birthday.month - 1, CONFIG.birthday.day);
+  const fmt = (d) => d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).replace(/,/g, "").toUpperCase();
+
+  $("who").textContent = CONFIG.name;
+  $("apologyText").textContent = CONFIG.apology;
+  $("gateText").textContent = "Your birthday has already passed, " + CONFIG.name + ". So I'm going back for it.";
+  $("eyebrow").textContent = fmt(target);
+
+  /* ---------- Sound (synthesised) ---------- */
+  let ac = null;
+  const ctx = () => (ac ??= new (window.AudioContext || window.webkitAudioContext)());
+  function tapeSound(sec, forward) {
+    const a = ctx(); a.resume();
+    const t = a.currentTime, len = a.sampleRate * 2, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(); src.buffer = buf; src.loop = true;
+    const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 3;
+    const [lo, hi] = forward ? [500, 2000] : [400, 2600];
+    bp.frequency.setValueAtTime(lo, t);
+    bp.frequency.exponentialRampToValueAtTime(hi, t + sec * .75);
+    bp.frequency.exponentialRampToValueAtTime(lo * 1.4, t + sec);
+    const g = a.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .3);
+    g.gain.setValueAtTime(.22, t + sec - .4); g.gain.linearRampToValueAtTime(0, t + sec);
+    const o = a.createOscillator(), og = a.createGain(); // motor whirr
+    o.type = "sawtooth"; og.gain.value = .05;
+    o.frequency.setValueAtTime(60, t); o.frequency.linearRampToValueAtTime(220, t + sec * .75); o.frequency.linearRampToValueAtTime(80, t + sec);
+    src.connect(bp).connect(g); o.connect(og).connect(g); g.connect(a.destination);
+    src.start(t); o.start(t); src.stop(t + sec); o.stop(t + sec);
+  }
+  function tone(f, at, dur, vol) {
+    const a = ctx(), o = a.createOscillator(), g = a.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .02); g.gain.exponentialRampToValueAtTime(.0005, at + dur);
+    o.connect(g).connect(a.destination); o.start(at); o.stop(at + dur + .05);
+  }
+  function chime() {
+    const a = ctx(); a.resume();
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { tone(f, a.currentTime + .05 + i * .14, 1.6, .12); tone(f * 2, a.currentTime + .05 + i * .14, 1, .03); });
+  }
+
+  /* ---------- Date travel ---------- */
+  const ease = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+  async function travel(from, to, ms, forward) {
+    const rw = $("rewind");
+    $("mode").textContent = forward ? "\u25B6\u25B6 FF" : "\u25C0\u25C0 REW";
+    $("sub").textContent = forward ? "RETURNING TO THE PRESENT" : "TRAVELLING BACK IN TIME";
+    rw.hidden = false;
+    tapeSound(ms / 1000, forward);
+    const start = performance.now();
+    await new Promise((resolve) => {
+      (function frame(t) {
+        const p = Math.min(1, (t - start) / ms), v = new Date(from.getTime() + (to - from) * ease(p));
+        $("date").textContent = fmt(v);
+        if (!reduce && Math.random() < .12) { rw.style.setProperty("--gx", (Math.random() * 12 - 6) + "px"); rw.classList.add("glitch"); setTimeout(() => rw.classList.remove("glitch"), 90); }
+        p < 1 ? requestAnimationFrame(frame) : resolve();
+      })(start);
+    });
+    $("date").textContent = fmt(to);
+    await wait(500);
+  }
+  function flash() { const f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+
+  async function typeNote(text) {
+    const el = $("note"); el.classList.remove("done"); el.textContent = "";
+    const hl = text.indexOf(CONFIG.highlight);
+    for (let i = 1; i <= text.length; i++) {
+      const s = text.slice(0, i);
+      el.textContent = "";
+      if (hl < 0 || i <= hl) el.append(s);
+      else {
+        const m = document.createElement("mark");
+        m.textContent = s.slice(hl, hl + CONFIG.highlight.length);
+        el.append(s.slice(0, hl), m, s.slice(hl + CONFIG.highlight.length));
+      }
+      await wait(reduce ? 0 : 30);
+    }
+    el.classList.add("done");
+  }
+
+  /* ---------- Secret-word prompt ---------- */
+  const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  let current = null;
+  // After each wrong guess one more letter of the word is revealed (never the whole word).
+  function pattern(ask) {
+    const word = ask.answers[0], total = word.replace(/[^a-z0-9]/gi, "").length;
+    let show = Math.min(ask.wrong || 0, total - 1), out = [];
+    for (const ch of word) {
+      if (/[a-z0-9]/i.test(ch)) { out.push(show > 0 ? ch.toUpperCase() : "_"); show--; }
+      else out.push("  ");
+    }
+    return out.join(" ");
+  }
+  function showHint(ask) {
+    $("hint").textContent = "HINT: " + ask.hint + ((ask.wrong || 0) > 0 ? "\n" + pattern(ask) : "");
+  }
+  function askSecret(ask) {
+    return new Promise((resolve) => {
+      current = { ask, resolve };
+      showHint(ask);
+      $("secret").value = ""; $("wrong").textContent = "";
+      $("ask").hidden = false; $("secret").focus();
+    });
+  }
+  function closeAsk(ok) { const c = current; current = null; $("ask").hidden = true; if (c) c.resolve(ok); }
+  $("ask").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!current) return;
+    const guess = norm($("secret").value);
+    if (!guess) return;
+    if (!current.ask.answers.some((a) => norm(a) === guess)) {
+      current.ask.wrong = (current.ask.wrong || 0) + 1;
+      showHint(current.ask);
+      $("wrong").textContent = "NOT QUITE. HERE'S A LETTER TO HELP";
+      $("secret").select();
+      const box = $("askBox"); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+      return;
+    }
+    chime(); closeAsk(true);
+  });
+  $("cancelBtn").addEventListener("click", () => closeAsk(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && current) closeAsk(false); });
+
+  /* ---------- Voice notes ---------- */
+  let clip = null, clipBtn = null;
+  const PLAY = "▶ Listen in Malayalam", STOP = "⏸ Stop";
+  // Malayalam text-to-speech: Microsoft Edge ships natural Malayalam voices (needs internet).
+  if ("speechSynthesis" in window) speechSynthesis.getVoices(); // prime the voice list
+  const voicesReady = () => new Promise((resolve) => {
+    if (speechSynthesis.getVoices().length) return resolve();
+    speechSynthesis.addEventListener("voiceschanged", resolve, { once: true });
+    setTimeout(resolve, 2000);
+  });
+  function pickMlVoice() {
+    const ml = speechSynthesis.getVoices().filter((v) => v.lang.replace("_", "-").toLowerCase().startsWith("ml"));
+    const female = /sobhana|female|woman|pallavi|veena|kalpana/i, male = /midhun|\bmale\b/i;
+    return ml.find((v) => female.test(v.name) && /natural|online/i.test(v.name)) || ml.find((v) => female.test(v.name)) ||
+           ml.find((v) => !male.test(v.name)) || ml[0];
+  }
+  function stopClip() {
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    if (clip) clip.pause();
+    if (clipBtn) clipBtn.textContent = clipBtn.dataset.label || PLAY;
+    clip = clipBtn = null;
+  }
+  // Speaks a Malayalam line once and resolves when it ends (or straight away if there is no Malayalam voice).
+  async function sayMalayalam(text) {
+    if (!text || !("speechSynthesis" in window)) return;
+    stopClip();
+    await voicesReady();
+    const voice = pickMlVoice();
+    if (!voice) return;
+    return new Promise((resolve) => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = voice; u.lang = voice.lang; u.rate = .9; u.volume = 1;
+      const guard = setTimeout(resolve, text.length * 200 + 4000);
+      u.onend = u.onerror = () => { clearTimeout(guard); resolve(); };
+      setTimeout(() => speechSynthesis.speak(u), 150); // speak() right after cancel() is often dropped
+    });
+  }
+  function voiceButton(src) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "audioBtn"; b.textContent = PLAY; b.dataset.label = PLAY;
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (clipBtn === b) { stopClip(); return; }
+      stopClip();
+      clip = new Audio(src); clipBtn = b; b.textContent = STOP;
+      clip.addEventListener("ended", stopClip);
+      clip.addEventListener("error", () => { b.textContent = "Audio not found"; clip = clipBtn = null; });
+      clip.play().catch(() => stopClip());
+    });
+    return b;
+  }
+
+  /* ---------- Wishes ---------- */
+  const tints = ["#d9b38c", "#c9a27b", "#b98f6a", "#d2a678", "#c6a07e"];
+  CONFIG.wishes.forEach((m, i) => {
+    const card = document.createElement("div"); card.className = "polaroid";
+    card.style.setProperty("--r", ((i % 2 ? 1 : -1) * (1.5 + (i % 3))) + "deg");
+    const pic = document.createElement("div"); pic.className = "pic"; pic.style.background = tints[i % tints.length];
+    if (m.photo) { const img = document.createElement("img"); img.src = m.photo; img.alt = m.caption; img.loading = "lazy"; if (m.pos) img.style.objectPosition = m.pos; pic.appendChild(img); }
+    else pic.textContent = m.emoji || "\uD83D\uDCF7";
+    const stamp = document.createElement("div"); stamp.className = "stamp mono"; stamp.textContent = m.date;
+    const cap = document.createElement("div"); cap.className = "cap"; cap.textContent = m.caption;
+    const wish = document.createElement("div"); wish.className = "face wish"; wish.append(pic, stamp, cap);
+    if (m.note) { const n = document.createElement("div"); n.className = "wish-note mono"; n.textContent = m.note; pic.append(n); pic.classList.add("has-note"); }
+    const cover = document.createElement("div"); cover.className = "face cover";
+    cover.innerHTML = m.ask
+      ? '<div class="gift">🔒</div><div class="tap mono">SECRET WORD NEEDED</div>'
+      : '<div class="gift">🎁</div><div class="tap mono">TAP TO OPEN</div>';
+    const flipper = document.createElement("div"); flipper.className = "flipper"; flipper.append(cover, wish);
+    card.append(flipper);
+    card.tabIndex = 0; card.setAttribute("role", "button"); card.setAttribute("aria-label", "Reveal wish " + (i + 1));
+    let asking = false;
+    const reveal = async () => {
+      if (card.classList.contains("flipped") || asking) return;
+      const prev = $("polaroids").children[i - 1];
+      if (prev && !prev.classList.contains("flipped")) { card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); return; }
+      if (m.ask) { asking = true; const ok = await askSecret(m.ask); asking = false; if (!ok) return; }
+      card.classList.add("flipped"); card.removeAttribute("role"); card.style.cursor = "default"; tone(880, ctx().currentTime, .6, .08);
+      if ($("polaroids").querySelectorAll(".polaroid.flipped").length === CONFIG.wishes.length) {
+        await wait(reduce ? 0 : 2800); // let her read the last wish first
+        $("finale").hidden = false;
+        $("finale").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      }
+    };
+    card.addEventListener("click", reveal);
+    card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reveal(); } });
+    $("polaroids").appendChild(card);
+  });
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .25 });
+  document.querySelectorAll(".polaroid").forEach((c) => io.observe(c));
+  $("closing").textContent = CONFIG.closing;
+  $("thanksText").textContent = CONFIG.thanks;
+  $("selfieText").textContent = CONFIG.selfie;
+  $("signoff").textContent = CONFIG.signoff;
+  if (CONFIG.finaleAudio) { const b = voiceButton(CONFIG.finaleAudio); b.textContent = PLAY; $("finaleVoice").append(b); }
+  { // trophy text, with the highlighted name wrapped in <mark>
+    const t = CONFIG.trophy, i = t.indexOf(CONFIG.highlight), el = $("trophy");
+    if (i < 0) el.textContent = t;
+    else { const m = document.createElement("mark"); m.textContent = CONFIG.highlight; el.append(t.slice(0, i), m, t.slice(i + CONFIG.highlight.length)); }
+  }
+  /* ---------- Cake cutting ---------- */
+  function birthdayTune() {
+    const a = ctx(); a.resume();
+    const C = 261.63, D = 293.66, E = 329.63, F = 349.23, G = 392.0, hi = 523.25;
+    // [frequency, beats]; 0.45 s per beat
+    const song = [[C,.75],[C,.25],[D,1],[C,1],[F,1],[E,2],[C,.75],[C,.25],[D,1],[C,1],[G,1],[F,2],[C,.75],[C,.25],[hi,1],[440,1],[F,1],[E,1],[D,1.5]];
+    let t = a.currentTime + .1;
+    song.forEach(([f, b]) => { tone(f, t, b * .45 + .15, .14); t += b * .45; });
+  }
+  function confetti() {
+    if (reduce) return;
+    const colors = ["#ffb454", "#f3a6b8", "#ffd9a0", "#8fd3c8", "#f6efe0", "#c9a6f0"];
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement("i"); c.className = "confetti";
+      c.style.left = Math.random() * 100 + "vw"; c.style.background = colors[i % colors.length];
+      c.style.setProperty("--d", (2.6 + Math.random() * 2) + "s"); c.style.setProperty("--dl", Math.random() * .8 + "s");
+      c.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      document.body.appendChild(c); setTimeout(() => c.remove(), 5600);
+    }
+  }
+  // Swipe down through the cake: the knife follows the finger, and a long enough swipe cuts it.
+  {
+    const svg = $("cakeSvg"), knife = $("knife"), box = $("cakeCut");
+    const SWIPE = 140; // pixels of downward travel for a full cut
+    let y0 = null, p = 0, done = false;
+    const knifeAt = (v) => { knife.style.transition = "none"; knife.style.opacity = v > 0 ? 1 : 0; knife.style.transform = "translateY(" + (-150 + 212 * v) + "px)"; };
+    const knifeReset = () => { knife.style.transition = ""; knife.style.opacity = ""; knife.style.transform = ""; };
+    async function cutCake(fromKeyboard) {
+      if (done) return; done = true;
+      $("swipeArrow").hidden = true; $("cutHint").hidden = true; $("cutBtn").hidden = true;
+      if (fromKeyboard) { knifeReset(); box.classList.add("cutting"); await wait(reduce ? 0 : 1000); }
+      else { knifeReset(); box.classList.add("cutting"); await wait(reduce ? 0 : 250); }
+      box.classList.remove("cutting"); box.classList.add("cut");
+      flash(); chime(); confetti();
+      sayMalayalam(CONFIG.cakeSpeech).then(birthdayTune); // Malayalam greeting first, then the tune
+      await wait(reduce ? 0 : 2200);
+      $("afterCut").hidden = false;
+      $("afterCut").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    }
+    svg.addEventListener("pointerdown", (e) => { if (done) return; y0 = e.clientY; p = 0; svg.setPointerCapture(e.pointerId); });
+    svg.addEventListener("pointermove", (e) => { if (y0 === null || done) return; p = Math.max(0, Math.min(1, (e.clientY - y0) / SWIPE)); knifeAt(p); });
+    const end = () => { if (y0 === null) return; y0 = null; if (p >= .6) cutCake(false); else knifeReset(); p = 0; };
+    svg.addEventListener("pointerup", end);
+    svg.addEventListener("pointercancel", end);
+    $("cutBtn").addEventListener("click", () => cutCake(true));
+    svg.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cutCake(true); } });
+  }
+
+  /* ---------- Flow ---------- */
+  let busy = false;
+  $("gateBtn").addEventListener("click", async () => {
+    if (busy) return; busy = true;
+    $("gate").hidden = true;
+    await travel(now, target, reduce ? 1500 : 4800, false);
+    $("rewind").hidden = true; $("main").hidden = false;
+    $("clock").hidden = false; $("clock").textContent = fmt(target);
+    flash(); chime();
+    await typeNote(CONFIG.note);
+    $("apology").classList.add("show");
+    await wait(reduce ? 0 : 1200);
+    $("wishes").hidden = false;
+    $("wishes").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    busy = false;
+  });
+  $("ffBtn").addEventListener("click", async () => {
+    if (busy) return; busy = true;
+    window.scrollTo({ top: 0 });
+    await travel(target, now, reduce ? 1200 : 3000, true);
+    $("rewind").hidden = true; $("clock").textContent = fmt(now) + " \u00B7 BACK TO TODAY";
+    flash(); chime();
+    busy = false;
+  });
+})();
+</script>
+</body>
+</html>

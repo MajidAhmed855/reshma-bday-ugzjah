@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f5ec"/><stop offset="1" stop-color="#e4ecfb"/></linearGradient>
+    <linearGradient id="sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b5cff"/><stop offset="1" stop-color="#22b7e8"/></linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <!-- spreadsheet -->
+  <rect x="50" y="70" width="230" height="210" rx="14" fill="#fff" stroke="#1d7a45" stroke-width="5"/>
+  <rect x="50" y="70" width="230" height="40" rx="14" fill="#1d7a45"/>
+  <rect x="50" y="95" width="230" height="15" fill="#1d7a45"/>
+  <g stroke="#b9d9c5" stroke-width="2">
+    <line x1="50" y1="150" x2="280" y2="150"/><line x1="50" y1="190" x2="280" y2="190"/><line x1="50" y1="230" x2="280" y2="230"/>
+    <line x1="107" y1="110" x2="107" y2="280"/><line x1="165" y1="110" x2="165" y2="280"/><line x1="222" y1="110" x2="222" y2="280"/>
+  </g>
+  <g fill="#1d7a45" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="20" text-anchor="middle">
+    <text x="78" y="97" fill="#fff">A</text><text x="136" y="97" fill="#fff">B</text><text x="193" y="97" fill="#fff">C</text><text x="251" y="97" fill="#fff">D</text>
+  </g>
+  <g fill="#7ab892"><rect x="62" y="124" width="34" height="9" rx="3"/><rect x="120" y="164" width="34" height="9" rx="3"/><rect x="177" y="204" width="34" height="9" rx="3"/><rect x="235" y="244" width="34" height="9" rx="3"/><rect x="62" y="204" width="34" height="9" rx="3"/><rect x="120" y="244" width="34" height="9" rx="3"/></g>
+  <!-- sparkle (AI helper) -->
+  <circle cx="288" cy="268" r="62" fill="url(#sp)"/>
+  <path d="M288 226 L297 258 L329 268 L297 278 L288 310 L279 278 L247 268 L279 258 Z" fill="#fff"/>
+  <path d="M327 222 L331 234 L343 238 L331 242 L327 254 L323 242 L311 238 L323 234 Z" fill="#fff" opacity=".9"/>
+  <text x="200" y="352" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="26" fill="#2b3a4a">Excel + Copilot</text>
+  <text x="200" y="378" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#5b6b7b">just ask. no manual work.</text>
+</svg>
