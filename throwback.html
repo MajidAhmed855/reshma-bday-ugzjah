@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rewind: A Birthday</title>
-<meta name="robots" content="noindex, nofollow">
 <style>
   :root { --amber: #ffb454; --cream: #f6efe0; --ink: #1b1511; --glow: #ffd9a0; }
   * { box-sizing: border-box; margin: 0; }
@@ -75,6 +75,7 @@
   .apology p { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; line-height: 1.6; font-size: 1.02rem; }
   .apology.thanks { margin: 8px auto 36px; transform: rotate(1deg); white-space: pre-line; }
   .apology.selfie { margin: 0 auto 36px; transform: rotate(-1deg); text-align: center; }
+  #reach { max-width: 26em; margin: 4px auto 18px; font-size: 1.05rem; line-height: 1.6; opacity: .9; font-style: italic; }
   #signoff { font-size: 1.5rem; margin: 8px auto 26px; color: var(--amber); }
   .cake { margin-top: 56px; }
   .cake p { letter-spacing: .2em; color: var(--amber); margin: 10px 0 18px; font-size: .9rem; }
@@ -91,6 +92,14 @@
   @keyframes shake { 20%, 60% { transform: translateX(-8px) } 40%, 80% { transform: translateX(8px) } }
   @keyframes flicker { 50% { transform: scale(1.06) rotate(1.5deg); } }
   h2 { font-weight: 400; font-style: italic; font-size: 1.8rem; margin: 70px 0 6px; color: var(--glow); }
+  .today { position: fixed; inset: 0; z-index: 31; display: grid; place-items: center; padding: 24px; text-align: center; background: radial-gradient(ellipse at 50% 30%, #3b2a1d, #120d0a 75%); animation: todayIn 1.2s ease-out; }
+  @keyframes todayIn { from { opacity: 0 } to { opacity: 1 } }
+  #todayDate { color: var(--amber); letter-spacing: .25em; font-size: .9rem; }
+  #todayTitle { margin: 14px 0 12px; font-size: clamp(2rem, 8vw, 3.4rem); }
+  #todayMsg { max-width: 24em; margin: 0 auto 30px; font-size: 1.2rem; line-height: 1.7; white-space: pre-line; opacity: .92; }
+  .finaleLock { margin-top: 56px; }
+  .wishesGo { margin-top: 30px; min-height: 8px; }
+  #finale { scroll-margin-top: 24px; }
   .cakeCut { margin: 40px auto 0; max-width: 340px; }
   .cakeCut p { letter-spacing: .2em; color: var(--amber); font-size: .85rem; margin: 6px 0 16px; }
   .cakeSvg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 12px 18px rgba(0,0,0,.5)); }
@@ -149,6 +158,7 @@
   @media (prefers-reduced-motion: reduce) { .grain, .mode, .tracking { animation: none; } .polaroid { transition: none; } }
 
   /* ---- Phones and touch screens ---- */
+  #musicBtn { position: fixed; left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 36; min-width: 46px; min-height: 46px; padding: 0; font-size: 1.3rem; border-radius: 50%; background: rgba(0,0,0,.55); color: var(--cream); border: 1px solid rgba(255,180,84,.5); box-shadow: none; }
   .polaroid { width: min(240px, 100%); }
   .pic { width: 100%; height: auto; aspect-ratio: 1 / 1; }
   .modal { overflow-y: auto; align-items: start; padding-top: max(20px, 8vh); }
@@ -175,6 +185,15 @@
 <div class="grain"></div><div class="scan"></div><div class="vignette"></div>
 <div class="flash" id="flash"></div>
 <div class="clock mono" id="clock" hidden></div>
+<div class="today" id="today" hidden>
+  <div>
+    <p class="mono" id="todayDate"></p>
+    <h2 id="todayTitle"></h2>
+    <p id="todayMsg"></p>
+    <button id="againBtn" type="button">&#8634; Watch again</button>
+  </div>
+</div>
+<button id="musicBtn" type="button" hidden aria-label="Turn the music on or off">&#128266;</button>
 
 <div class="gate" id="gate">
   <div>
@@ -198,6 +217,7 @@
   <p class="ml" lang="ml">പിറന്നാൾ ആശംസകൾ, മോളേ!</p>
   <p id="note"></p>
   <div class="apology" id="apology"><div class="label mono">A SMALL APOLOGY</div><p id="apologyText"></p></div>
+  <div class="wishesGo"><button id="wishesBtn" type="button" hidden>&#128142; Open my wishes</button></div>
 
   <form class="modal" id="ask" hidden autocomplete="off">
     <div class="cake" id="askBox">
@@ -216,6 +236,9 @@
     <p class="hintline mono">OPEN THEM IN ORDER. SOME NEED A SECRET WORD</p>
     <div class="polaroids" id="polaroids"></div>
 
+    <div class="finaleLock" id="finaleLock" hidden>
+      <button id="finaleBtn" type="button">&#127873; One last thing</button>
+    </div>
     <div id="finale" hidden>
       <p id="trophy"></p>
       <div class="cakeCut" id="cakeCut">
@@ -247,8 +270,9 @@
       <div id="afterCut" hidden>
         <div id="finaleVoice"></div>
         <p id="closing"></p>
-        <div class="apology thanks show" id="thanks"><div class="label mono">A SMALL THANK YOU</div><p id="thanksText"></p></div>
+        <div class="apology thanks show" id="thanks"><div class="label mono">A BIG THANK YOU</div><p id="thanksText"></p></div>
         <div class="apology thanks selfie show" id="selfie"><div class="label mono">SEE YOU SOON</div><p id="selfieText"></p></div>
+        <p id="reach"></p>
         <p id="signoff"></p>
         <button id="ffBtn" type="button">&#9193; Back to today</button>
       </div>
@@ -267,25 +291,31 @@
     finaleAudio: "",
     // Spoken in Malayalam (browser voice) the moment the cake is cut, just before the birthday tune.
     cakeSpeech: "പിറന്നാൾ ആശംസകൾ, മോളേ! ഒരുപാട് സ്നേഹത്തോടെ.",
+    musicStyle: "dreamy",   // "dreamy", "cheerful" or "malayali"
+    music: "",   // optional: path to your own song file (e.g. "Photos/song.mp3"). Leave "" for the soft built-in music-box tune.
     trophy: "You know me too well, Novaturient.",
     // A wish with an "ask" is locked until she types one of its answers (case, spaces and punctuation are ignored).
     birthday: { month: 9, day: 4 }, // month 1-12
-    note: "This one is for a very good friend, an amazing mum, and the one and only Novaturient.",
+    note: "This one is for a very good friend, an amazing human being, and the one and only Novaturient.",
     apology: "I did wish you on the day, but I didn't put in the effort you deserve. You're such a good friend, and you deserved more than a quick message: a proper call, a plan and a cake. No excuses. You matter more than my schedule, and I promise to make it up to you.",
     // Edit this letter: add the specific things she did for you. "\n\n" starts a new paragraph.
-    thanks: "Thank you for always helping this inverter, and for every time you showed up when I needed you.\n\nI remember each and every thing you've done for me, and I'm grateful for all of it. Your prayers for my promotion, and the way you care for me, even more than I deserve, mean more than I can say.\n\nMy wish for you, Anna, Aydubee and your whole family: only happiness, always, and all the love you give everyone else coming right back to you.\n\nYour Thambi",
+    thanks: "Thank you for always helping this inverter, and for every time you showed up when I needed you. Thank you, too, for putting up with all my nuisances during work hours without ever losing your patience.\n\nI remember each and every thing you've done for me, and I'm grateful for all of it. Your prayers for my promotion, and the way you care for me, even more than I deserve, mean more than I can say.\n\nMy wish for you, Anna, Aydubee and your whole family: only happiness, always, and all the love you give everyone else coming right back to you.\n\nAnd a promise: I'll be your friend, always. This doesn't stop, not with work, not with time, not ever. And yes, I'll keep being a nuisance during work hours.\n\nYour Thambi",
     selfie: "Next meet: January.\nSelfie loading... 🤳",
+    reach: "If this made you smile, I'd love to hear from you. A call or a WhatsApp message is all it takes.",
     signoff: "Happy birthday, Mole ❤️",
+    // The screen shown when she taps "Back to today".
+    todayTitle: "Welcome back, Mole ❤️",
+    todayMsg: "Back in the present, and so grateful for you.\nNext stop: January. Selfie loading... 🤳",
     closing: "Happy birthday! Thank you for being such a good friend, and for being the kind of mum Aydubee is lucky to have. Here's to many more trips and memories we haven't made yet.",
     // photo: path to an image next to this file (e.g. "photos/1.jpg"), or leave "" to show the emoji.
     wishes: [
-      { date: "WISH 01", caption: "Mole, may this year take you to every place on your travel list.", photo: "Photos/swetha.jpeg", pos: "50% 30%", emoji: "\u2708\uFE0F",
+      { date: "WISH 01", caption: "Mole, may life take you to every place on your travel list. And may the luggage always be light, the roads empty, and Google Maps never say 'take a U-turn'.", photo: "Photos/swetha.jpeg", pos: "50% 30%", emoji: "\u2708\uFE0F",
         ask: { hint: "Malayalam for \"dear\". What I call you when I'm being nice.", answers: ["Mole", "Molay", "Moley"] } },
       { date: "WISH 02", caption: "May the Whitewalkers never ruin your plans, and may you, Anna, Aydubee and your whole family have endless laughs and cuddles.", photo: "Photos/family.jpeg", pos: "50% 58%", emoji: "\u2744\uFE0F",
         ask: { hint: "Tamil for \"Whitewalkers\". Winter is coming, and so is your guess.", answers: ["Vellainadathunaar", "Vellainadathunar", "Vellai nadathunaar", "Vellai nadathunar"] } },
       { date: "WISH 03", caption: "May you always have time for the things that make you happy, starting with a tandoori zinger burger.", photo: "Photos/burger.jpg", pos: "50% 50%", emoji: "\uD83C\uDF54",
-        ask: { hint: "The treat I somehow always end up buying you.", answers: ["Burger", "Tandoori zinger burger", "Tandoori zinger"] } },
-      { date: "WISH 04", caption: "May you be as loved as you make everyone feel, and may Copilot finally do your Excel work for you.", photo: "Photos/copilot-excel.svg", pos: "50% 50%", emoji: "\uD83E\uDD16",
+        ask: { hint: "The treat you somehow always end up buying me.", answers: ["Burger", "Tandoori zinger burger", "Tandoori zinger"] } },
+      { date: "WISH 04", caption: "May you be as loved as you make everyone feel. As for doing Excel by hand while Copilot sits right there, as Krishna would say: 'Swayam vichaar kijiye.' 🦚", photo: "Photos/copilot-excel.svg", pos: "50% 50%", emoji: "\uD83E\uDD16",
         ask: { hint: "What I've told you many, many times to use in Excel, so you can stop doing everything by hand.", answers: ["Copilot", "Microsoft Copilot", "M365 Copilot", "Excel Copilot"] } },
       { date: "WISH 05", caption: "May our friendship keep getting stronger, one selfie at a time.", photo: "", emoji: "\uD83D\uDCF8", note: "Photos together: 0. Fixing this in January 🤳",
         ask: { hint: "How many photos we have together so far. Be honest.", answers: ["Zero", "0", "None", "Nil", "No photos", "Nothing"] } },
@@ -343,6 +373,76 @@
     const a = ctx(); a.resume();
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { tone(f, a.currentTime + .05 + i * .14, 1.6, .12); tone(f * 2, a.currentTime + .05 + i * .14, 1, .03); });
   }
+
+  /* ---------- Background music (while she opens the wishes) ---------- */
+  // Plays CONFIG.music (a file) if set; otherwise a gentle synthesised loop in the style CONFIG.musicStyle:
+  // "dreamy" (slow, soft), "cheerful" (bouncy) or "malayali" (raga Mohanam over a tanpura drone).
+  const bg = (() => {
+    let timer = null, step = 0, nextT = 0, master = null, drone = [], el = null, muted = false, playing = false;
+    const SA = 261.63;
+    // Built-in styles. Tunes are semitones above the root (null = rest), 8 steps per bar. Pick one with CONFIG.musicStyle.
+    const STYLES = {
+      dreamy: { step: .62, vol: .06, decay: 2.2, drone: false, bass: -12, gliss: false, waves: [["sine", 1, 1], ["triangle", 2, .12]],
+        tune: [[0, 4, 7, 11, 12, 11, 7, 4], [-3, 0, 4, 7, 12, 7, 4, 0], [-7, -3, 0, 4, 9, 4, 0, -3], [-5, -1, 2, 7, 11, 7, 2, -1]] },
+      cheerful: { step: .27, vol: .05, decay: 1.0, drone: false, bass: -12, gliss: false, waves: [["sine", 1, 1], ["sine", 2, .22]],
+        tune: [[12, 16, 19, 16, 12, 16, 19, 16], [7, 11, 14, 11, 7, 11, 14, 11], [9, 12, 16, 12, 9, 12, 16, 12], [5, 9, 12, 9, 5, 9, 12, 9]] },
+      malayali: { step: .4, vol: .075, decay: 1.2, drone: true, bass: -12, gliss: true, waves: [["triangle", 1, 1], ["sine", 2, .3]],
+        tune: [[0, 2, 4, 7, 4, 2, 4, 0], [4, 7, 9, 7, 12, 9, 7, 4], [9, 7, 4, 7, 9, 12, 9, 7], [4, 2, 0, 2, 4, null, 0, null]] }, // raga Mohanam over a tanpura drone
+    };
+    const style = () => STYLES[CONFIG.musicStyle] || STYLES.dreamy;
+    function pluck(semi, at, vol, st) {
+      const a = ctx(), f = SA * Math.pow(2, semi / 12);
+      st.waves.forEach(([type, mult, rel]) => {
+        const o = a.createOscillator(), g = a.createGain(), fr = f * mult;
+        o.type = type;
+        if (st.gliss) { o.frequency.setValueAtTime(fr * 1.02, at); o.frequency.exponentialRampToValueAtTime(fr, at + .06); } else o.frequency.value = fr;
+        g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol * rel, at + .015); g.gain.exponentialRampToValueAtTime(.0005, at + st.decay);
+        o.connect(g).connect(master); o.start(at); o.stop(at + st.decay + .1);
+      });
+    }
+    function sched() {
+      const a = ctx(), st = style();
+      while (nextT < a.currentTime + .8) {
+        const bar = st.tune[Math.floor(step / 8) % st.tune.length], n = bar[step % 8];
+        if (n !== null) pluck(n, nextT, st.vol, st);
+        if (step % 8 === 0) pluck(st.bass + (st === STYLES.dreamy ? [0, -3, -7, -5][Math.floor(step / 8) % 4] : 0), nextT, st.vol * .8, st); // low note on each bar
+        nextT += st.step; step++;
+      }
+    }
+    function startDrone(a) { // soft tanpura: Sa and Pa held underneath
+      if (!style().drone) return;
+      drone = [SA / 2, SA * 0.75, SA / 2 * 2.002].map((f, i) => {
+        const o = a.createOscillator(), g = a.createGain();
+        o.type = "sine"; o.frequency.value = f; g.gain.value = i === 1 ? .018 : .03;
+        o.connect(g).connect(master); o.start(); return o;
+      });
+    }
+    return {
+      start() {
+        if (playing) return; playing = true;
+        try {
+          if (CONFIG.music) { el = new Audio(CONFIG.music); el.loop = true; el.volume = .3; el.muted = muted; el.play().catch(() => {}); return; }
+          const a = ctx(); a.resume();
+          master = a.createGain(); master.gain.value = muted ? 0 : 1; master.connect(a.destination);
+          startDrone(a);
+          nextT = a.currentTime + .2; sched(); timer = setInterval(sched, 250);
+        } catch (e) { playing = false; }
+      },
+      toggle() {
+        muted = !muted;
+        if (el) el.muted = muted;
+        if (master) master.gain.setTargetAtTime(muted ? 0 : 1, ctx().currentTime, .05);
+        return muted;
+      },
+      stop() {
+        if (!playing) return; playing = false;
+        clearInterval(timer);
+        if (master) { master.gain.setTargetAtTime(0, ctx().currentTime, .4); master = null; }
+        const d = drone; drone = []; setTimeout(() => d.forEach((o) => { try { o.stop(); } catch (e) {} }), 2500);
+        if (el) { const e = el; el = null; let v = e.volume; const f = setInterval(() => { v -= .03; if (v <= 0) { clearInterval(f); e.pause(); } else e.volume = v; }, 60); }
+      },
+    };
+  })();
 
   /* ---------- Date travel ---------- */
   const ease = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
@@ -504,9 +604,9 @@
       if (m.ask) { asking = true; const ok = await askSecret(m.ask); asking = false; if (!ok) return; }
       card.classList.add("flipped"); card.removeAttribute("role"); card.style.cursor = "default"; tone(880, ctx().currentTime, .6, .08);
       if ($("polaroids").querySelectorAll(".polaroid.flipped").length === CONFIG.wishes.length) {
-        await wait(reduce ? 0 : 2800); // let her read the last wish first
-        $("finale").hidden = false;
-        $("finale").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+        await wait(reduce ? 0 : 1500); // let her read the last wish first
+        $("finaleLock").hidden = false;
+        $("finaleLock").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
       }
     };
     card.addEventListener("click", reveal);
@@ -519,6 +619,7 @@
   $("thanksText").textContent = CONFIG.thanks;
   $("selfieText").textContent = CONFIG.selfie;
   $("signoff").textContent = CONFIG.signoff;
+  $("reach").textContent = CONFIG.reach;
   if (CONFIG.finaleAudio) { const b = voiceButton(CONFIG.finaleAudio); b.textContent = PLAY; $("finaleVoice").append(b); }
   { // trophy text, with the highlighted name wrapped in <mark>
     const t = CONFIG.trophy, i = t.indexOf(CONFIG.highlight), el = $("trophy");
@@ -533,6 +634,7 @@
     const song = [[C,.75],[C,.25],[D,1],[C,1],[F,1],[E,2],[C,.75],[C,.25],[D,1],[C,1],[G,1],[F,2],[C,.75],[C,.25],[hi,1],[440,1],[F,1],[E,1],[D,1.5]];
     let t = a.currentTime + .1;
     song.forEach(([f, b]) => { tone(f, t, b * .45 + .15, .14); t += b * .45; });
+    return wait((t - a.currentTime) * 1000);
   }
   function confetti() {
     if (reduce) return;
@@ -558,8 +660,9 @@
       if (fromKeyboard) { knifeReset(); box.classList.add("cutting"); await wait(reduce ? 0 : 1000); }
       else { knifeReset(); box.classList.add("cutting"); await wait(reduce ? 0 : 250); }
       box.classList.remove("cutting"); box.classList.add("cut");
+      bg.stop(); // pause the music for the greeting and the birthday tune
       flash(); chime(); confetti();
-      sayMalayalam(CONFIG.cakeSpeech).then(birthdayTune); // Malayalam greeting first, then the tune
+      sayMalayalam(CONFIG.cakeSpeech).then(birthdayTune).then(() => wait(1200)).then(() => bg.start()); // greeting, tune, then the music comes back
       await wait(reduce ? 0 : 2200);
       $("afterCut").hidden = false;
       $("afterCut").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
@@ -582,21 +685,39 @@
     $("rewind").hidden = true; $("main").hidden = false;
     $("clock").hidden = false; $("clock").textContent = fmt(target);
     flash(); chime();
+    $("musicBtn").hidden = false; bg.start(); // gentle music for the rest of the page
     await typeNote(CONFIG.note);
     $("apology").classList.add("show");
-    await wait(reduce ? 0 : 1200);
-    $("wishes").hidden = false;
-    $("wishes").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    await wait(reduce ? 0 : 700);
+    $("apology").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); // she reads the apology first
+    $("wishesBtn").hidden = false;
     busy = false;
   });
+  $("wishesBtn").addEventListener("click", () => {
+    $("wishesBtn").hidden = true;
+    $("wishes").hidden = false;
+    $("wishes").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  });
+  $("finaleBtn").addEventListener("click", () => {
+    $("finaleLock").hidden = true;
+    $("finale").hidden = false;
+    $("finale").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  });
+  $("musicBtn").addEventListener("click", () => { $("musicBtn").textContent = bg.toggle() ? "🔇" : "🔊"; });
   $("ffBtn").addEventListener("click", async () => {
     if (busy) return; busy = true;
     window.scrollTo({ top: 0 });
+    bg.stop();
     await travel(target, now, reduce ? 1200 : 3000, true);
     $("rewind").hidden = true; $("clock").textContent = fmt(now) + " \u00B7 BACK TO TODAY";
-    flash(); chime();
+    flash(); chime(); bg.start();
+    $("todayDate").textContent = fmt(now);
+    $("todayTitle").textContent = CONFIG.todayTitle;
+    $("todayMsg").textContent = CONFIG.todayMsg;
+    $("today").hidden = false; confetti();
     busy = false;
   });
+  $("againBtn").addEventListener("click", () => location.reload());
 })();
 </script>
 </body>
